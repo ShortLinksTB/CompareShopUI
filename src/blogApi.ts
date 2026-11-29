@@ -1,4 +1,4 @@
-const API_BASE_URL = 'https://api-compareshop-dev.giamha.online/api/v1';
+import { getApiBaseUrl } from './auth/runtimeConfig';
 
 export type ArticleCategory = 'shopping-tips' | 'product-reviews' | 'market-trends';
 
@@ -19,11 +19,11 @@ export interface PublicArticle extends PublicArticleSummary {
   updatedAtUtc: string;
 }
 
-export const publicFileUrl = (fileId: string, apiBaseUrl = API_BASE_URL) =>
+export const publicFileUrl = (fileId: string, apiBaseUrl = getApiBaseUrl()) =>
   new URL(`/files/${encodeURIComponent(fileId)}`, apiBaseUrl).toString();
 
-export const articleCoverUrl = (fileId: string | null, apiBaseUrl = API_BASE_URL) =>
-  fileId ? publicFileUrl(fileId, apiBaseUrl) : null;
+export const articleCoverUrl = (fileId: string | null, apiBaseUrl?: string) =>
+  fileId ? publicFileUrl(fileId, apiBaseUrl ?? getApiBaseUrl()) : null;
 
 export interface ArticlePage {
   items: PublicArticleSummary[];
@@ -36,7 +36,7 @@ export interface ArticlePage {
 export async function getArticles(page = 1, pageSize = 12, category?: ArticleCategory, signal?: AbortSignal): Promise<ArticlePage> {
   const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
   if (category) query.set('category', category);
-  const response = await fetch(`${API_BASE_URL}/articles?${query}`, { signal });
+  const response = await fetch(`${getApiBaseUrl()}/articles?${query}`, { signal });
   if (!response.ok) throw new Error(`Articles request failed (${response.status})`);
 
   const result = await response.json() as ArticlePage;
@@ -45,7 +45,7 @@ export async function getArticles(page = 1, pageSize = 12, category?: ArticleCat
 }
 
 export async function getArticle(slug: string, signal?: AbortSignal): Promise<PublicArticle | null> {
-  const response = await fetch(`${API_BASE_URL}/articles/${encodeURIComponent(slug)}`, { signal });
+  const response = await fetch(`${getApiBaseUrl()}/articles/${encodeURIComponent(slug)}`, { signal });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Article request failed (${response.status})`);
 
@@ -57,6 +57,6 @@ export async function getArticle(slug: string, signal?: AbortSignal): Promise<Pu
 }
 
 export async function recordArticleView(slug: string): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/articles/${encodeURIComponent(slug)}/view`, { method: 'POST' });
+  const response = await fetch(`${getApiBaseUrl()}/articles/${encodeURIComponent(slug)}/view`, { method: 'POST' });
   if (!response.ok) throw new Error(`Article view request failed (${response.status})`);
 }

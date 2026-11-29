@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useLanguage, type Language } from './i18n';
 import { uiText } from './uiCopy';
 import { Link, useParams } from 'react-router-dom';
-import { getProductDetail, productApiBaseUrl, type DetailOffer, type ProductDetail, type RelatedProduct } from './productApi';
+import { getApiBaseUrl } from './auth/runtimeConfig';
+import { getProductDetail, type DetailOffer, type ProductDetail, type RelatedProduct } from './productApi';
 import { SafeImage } from './components/SafeImage';
 import { WishlistHeart } from './wishlist/WishlistHeart';
 import { useCountry } from './country';
@@ -26,7 +27,7 @@ function OfferRow({ offer }: { offer: DetailOffer }) {
     <div className="offer-shop"><strong>{offer.shopName}</strong><span>{age(offer.updatedAt, language)}</span></div>
     <div className="offer-price"><strong>{money(offer.price)}</strong></div>
     <div className="offer-status"><span className="muted">{uiText(language, 'Giá tham khảo')}</span><small>{new Date(offer.updatedAt).toLocaleDateString(language === 'en' ? 'en-US' : language === 'id' ? 'id-ID' : 'vi-VN')}</small></div>
-    <a className="button button-primary" href={`${productApiBaseUrl}/go/${offer.id}`} target="_blank" rel="noreferrer">{uiText(language, 'Xem ngay')} ↗</a>
+    <a className="button button-primary" href={`${getApiBaseUrl()}/go/${offer.id}`} target="_blank" rel="noreferrer">{uiText(language, 'Xem ngay')} ↗</a>
   </div>;
 }
 

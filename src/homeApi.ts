@@ -1,6 +1,5 @@
 import { withCountryContext } from './countryApi';
-
-const API_BASE_URL = 'https://api-compareshop-dev.giamha.online/api/v1';
+import { getApiBaseUrl } from './auth/runtimeConfig';
 
 export interface HomeCategory {
   id: number;
@@ -33,7 +32,8 @@ interface HomeShowcaseDto {
 }
 
 async function get<T>(path: string, fetcher: typeof fetch, init?: RequestInit): Promise<T> {
-  const response = init ? await fetcher(`${API_BASE_URL}${path}`, init) : await fetcher(`${API_BASE_URL}${path}`);
+  const url = `${getApiBaseUrl()}${path}`;
+  const response = init ? await fetcher(url, init) : await fetcher(url);
   if (!response.ok) throw new Error(`API request failed (${response.status})`);
   return response.json() as Promise<T>;
 }

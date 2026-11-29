@@ -1,6 +1,5 @@
 import { withCountryContext } from './countryApi';
-
-const API_BASE_URL = 'https://api-compareshop-dev.giamha.online/api/v1';
+import { getApiBaseUrl } from './auth/runtimeConfig';
 
 export interface HomePartner {
   name: string;
@@ -9,7 +8,7 @@ export interface HomePartner {
 }
 
 export async function getHomePartners(country = 'VN'): Promise<HomePartner[]> {
-  const response = await fetch(`${API_BASE_URL}${withCountryContext('/partners', country)}`);
+  const response = await fetch(`${getApiBaseUrl()}${withCountryContext('/partners', country)}`);
   if (!response.ok) throw new Error(`API request failed (${response.status})`);
   const result: unknown = await response.json();
   if (!Array.isArray(result) || !result.every(isHomePartner)) throw new Error('Invalid partners response');

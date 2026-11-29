@@ -1,4 +1,5 @@
 import { fetchWithAuth } from './auth/authApi';
+import { getApiBaseUrl } from './auth/runtimeConfig';
 
 export interface PriceAlertDto {
   id: number;
@@ -17,7 +18,7 @@ export class PriceAlertApiError extends Error {
   }
 }
 
-const PRICE_ALERTS_API = 'https://api-compareshop-dev.giamha.online/api/v1/price-alerts';
+const getPriceAlertsApiUrl = () => `${getApiBaseUrl()}/price-alerts`;
 
 function isPriceAlert(value: unknown): value is PriceAlertDto {
   if (!value || typeof value !== 'object') return false;
@@ -32,7 +33,7 @@ function isPriceAlert(value: unknown): value is PriceAlertDto {
 }
 
 export async function getPriceAlerts(accessToken: string): Promise<PriceAlertDto[]> {
-  const response = await fetchWithAuth(PRICE_ALERTS_API, {
+  const response = await fetchWithAuth(getPriceAlertsApiUrl(), {
     headers: { Authorization: `Bearer ${accessToken}` },
   }, accessToken);
   if (!response.ok) throw new PriceAlertApiError(response.status);
