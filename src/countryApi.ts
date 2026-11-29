@@ -1,4 +1,4 @@
-const API_BASE_URL = 'https://api-compareshop-dev.giamha.online/api/v1';
+import { getApiBaseUrl } from './auth/runtimeConfig';
 
 export interface ActiveCountry {
   id: number;
@@ -24,7 +24,7 @@ function isActiveCountry(value: unknown): value is ActiveCountry {
 }
 
 export async function getActiveCountries(): Promise<ActiveCountry[]> {
-  const response = await fetch(`${API_BASE_URL}/countries`);
+  const response = await fetch(`${getApiBaseUrl()}/countries`);
   if (!response.ok) throw new Error(`Country request failed (${response.status})`);
   const payload: unknown = await response.json();
   const countries = Array.isArray(payload)

@@ -1,4 +1,5 @@
 import { fetchWithAuth } from './auth/authApi';
+import { getApiBaseUrl } from './auth/runtimeConfig';
 
 export interface WishlistItemDto {
   productId: number;
@@ -15,7 +16,7 @@ export class WishlistApiError extends Error {
   }
 }
 
-const WISHLIST_API = 'https://api-compareshop-dev.giamha.online/api/v1/wishlist';
+const getWishlistApiUrl = () => `${getApiBaseUrl()}/wishlist`;
 
 function mapItem(value: unknown): WishlistItemDto | null {
   if (!value || typeof value !== 'object') return null;
@@ -25,7 +26,7 @@ function mapItem(value: unknown): WishlistItemDto | null {
 }
 
 export async function getWishlist(accessToken: string): Promise<WishlistItemDto[]> {
-  const response = await fetchWithAuth(WISHLIST_API, {}, accessToken);
+  const response = await fetchWithAuth(getWishlistApiUrl(), {}, accessToken);
   if (!response.ok) throw new WishlistApiError(response.status);
 
   const payload = await response.json() as { items?: unknown };
@@ -34,7 +35,7 @@ export async function getWishlist(accessToken: string): Promise<WishlistItemDto[
 }
 
 export async function addWishlistItem(accessToken: string, productId: number): Promise<void> {
-  const response = await fetchWithAuth(WISHLIST_API, {
+  const response = await fetchWithAuth(getWishlistApiUrl(), {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -46,7 +47,7 @@ export async function addWishlistItem(accessToken: string, productId: number): P
 }
 
 export async function removeWishlistItem(accessToken: string, productId: number): Promise<void> {
-  const response = await fetchWithAuth(WISHLIST_API, {
+  const response = await fetchWithAuth(getWishlistApiUrl(), {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${accessToken}`,
