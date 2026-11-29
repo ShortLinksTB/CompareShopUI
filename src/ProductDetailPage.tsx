@@ -7,10 +7,11 @@ import { getProductDetail, type DetailOffer, type ProductDetail, type RelatedPro
 import { SafeImage } from './components/SafeImage';
 import { WishlistHeart } from './wishlist/WishlistHeart';
 import { useCountry } from './country';
+import { parseOfferUpdatedAt } from './offerDate';
 
 const money = (value: number) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(value);
 const age = (value: string, language: Language) => {
-  const hours = Math.max(0, Math.round((Date.now() - new Date(value).getTime()) / 3600000));
+  const hours = Math.max(0, Math.round((Date.now() - parseOfferUpdatedAt(value).getTime()) / 3600000));
   return hours < 2 ? uiText(language, 'Vừa cập nhật') : `${hours} ${uiText(language, 'giờ trước')}`;
 };
 
@@ -26,7 +27,7 @@ function OfferRow({ offer }: { offer: DetailOffer }) {
     <div className="shop-avatar" aria-hidden="true">{offer.shopName.slice(0, 2).toUpperCase()}</div>
     <div className="offer-shop"><strong>{offer.shopName}</strong><span>{age(offer.updatedAt, language)}</span></div>
     <div className="offer-price"><strong>{money(offer.price)}</strong></div>
-    <div className="offer-status"><span className="muted">{uiText(language, 'Giá tham khảo')}</span><small>{new Date(offer.updatedAt).toLocaleDateString(language === 'en' ? 'en-US' : language === 'id' ? 'id-ID' : 'vi-VN')}</small></div>
+    <div className="offer-status"><span className="muted">{uiText(language, 'Giá tham khảo')}</span><small>{parseOfferUpdatedAt(offer.updatedAt).toLocaleDateString(language === 'en' ? 'en-US' : language === 'id' ? 'id-ID' : 'vi-VN')}</small></div>
     <a className="button button-primary" href={`${getApiBaseUrl()}/go/${offer.id}`} target="_blank" rel="noreferrer">{uiText(language, 'Xem ngay')} ↗</a>
   </div>;
 }
