@@ -1251,7 +1251,7 @@ describe('Product Detail API data', () => {
     expect(thumbnails.map(button => button.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Back view' }));
-    expect((screen.getByRole('img', { name: 'Back view' }) as HTMLImageElement).src).toBe('https://cdn.example/back-1000.jpg');
+    expect((await screen.findByRole('img', { name: 'Back view' }) as HTMLImageElement).src).toBe('https://cdn.example/back-1000.jpg');
     expect(screen.getByRole('button', { name: 'Back view' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('2/2')).toBeTruthy();
   });
