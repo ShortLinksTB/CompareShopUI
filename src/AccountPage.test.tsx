@@ -67,7 +67,7 @@ describe('AccountPage', () => {
   });
 
   it('localizes the live wishlist count in English', async () => {
-    localStorage.setItem('giatot-language', 'en');
+    localStorage.setItem('sogia-language', 'en');
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => String(input).endsWith('/price-alerts')
       ? alertResponse([priceAlert(1)])
       : alertResponse([{ productId: 12, slug: 'one', name: 'One', imageUrl: null, createdAtUtc: '2026-01-01' }])));
@@ -95,7 +95,7 @@ describe('AccountPage', () => {
   });
 
   it('localizes price-alert failures in English', async () => {
-    localStorage.setItem('giatot-language', 'en');
+    localStorage.setItem('sogia-language', 'en');
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => String(input).endsWith('/price-alerts')
       ? alertResponse([], false, 503)
       : alertResponse([])));

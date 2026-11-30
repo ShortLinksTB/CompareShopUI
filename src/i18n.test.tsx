@@ -26,8 +26,17 @@ afterEach(() => {
 });
 
 describe('language preference', () => {
+  it('migrates a saved legacy language preference to the SoGia key', () => {
+    localStorage.setItem('giatot-language', 'en');
+    renderProvider();
+
+    expect(screen.getByText('en')).toBeTruthy();
+    expect(localStorage.getItem('sogia-language')).toBe('en');
+    expect(localStorage.getItem('giatot-language')).toBeNull();
+  });
+
   it.each(['vi', 'en', 'id'] as const)('restores valid %s preference and updates the document language', language => {
-    localStorage.setItem('giatot-language', language);
+    localStorage.setItem('sogia-language', language);
     renderProvider();
 
     expect(screen.getByText(language)).toBeTruthy();
@@ -36,7 +45,7 @@ describe('language preference', () => {
   });
 
   it.each([null, 'fr', 'EN'])('defaults to Vietnamese for invalid or missing saved value %s', savedLanguage => {
-    if (savedLanguage !== null) localStorage.setItem('giatot-language', savedLanguage);
+    if (savedLanguage !== null) localStorage.setItem('sogia-language', savedLanguage);
     renderProvider();
 
     expect(screen.getByText('vi')).toBeTruthy();
@@ -49,7 +58,7 @@ describe('language preference', () => {
 
     expect(screen.getByText('vi')).toBeTruthy();
     expect(document.documentElement.lang).toBe('vi');
-    expect(localStorage.getItem('giatot-language')).toBeNull();
+    expect(localStorage.getItem('sogia-language')).toBeNull();
   });
 
   it('keeps the session selection working when storage reads and writes throw', () => {

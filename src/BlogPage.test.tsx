@@ -119,11 +119,11 @@ it('updates the document title for the selected language and restores it after l
   </MemoryRouter></LanguageProvider>);
 
   fireEvent.click(screen.getByRole('button', { name: 'Select English' }));
-  expect(document.title).toBe('GiaTot - Smart Price Comparison');
+  expect(document.title).toBe('SoGia - Smart Price Comparison');
   fireEvent.click(screen.getByRole('button', { name: 'Select Indonesian' }));
-  expect(document.title).toBe('GiaTot - Perbandingan harga cerdas');
+  expect(document.title).toBe('SoGia - Perbandingan harga cerdas');
   fireEvent.click(screen.getByRole('button', { name: 'Select Vietnamese' }));
   fireEvent.click(screen.getByRole('link', { name: 'Leave blog' }));
   expect(screen.getByText('Home')).toBeTruthy();
-  expect(document.title).toBe('GiaTot - So sánh giá thông minh');
+  expect(document.title).toBe('SoGia - So sánh giá thông minh');
 });

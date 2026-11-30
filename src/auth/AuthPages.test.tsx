@@ -70,13 +70,13 @@ describe('auth pages', () => {
   it('localizes the auth brand accessible name when the locale changes', () => {
     render(<LanguageProvider><LanguageControls /><AuthSessionProvider value={anonymous}><MemoryRouter initialEntries={['/login']}><Routes><Route path="*" element={<AuthPages />} /></Routes></MemoryRouter></AuthSessionProvider></LanguageProvider>);
 
-    expect(screen.getByRole('link', { name: 'GiaTot — trang chủ' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'SoGia — trang chủ' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
-    expect(screen.getByRole('link', { name: 'GiaTot — home page' })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'GiaTot — trang chủ' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'SoGia — home page' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'SoGia — trang chủ' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'VI' }));
-    expect(screen.getByRole('link', { name: 'GiaTot — trang chủ' })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'GiaTot — home page' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'SoGia — trang chủ' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'SoGia — home page' })).toBeNull();
   });
 
   it('shows a generic registration confirmation only after submission succeeds', async () => {
@@ -90,7 +90,7 @@ describe('auth pages', () => {
   });
 
   it('localizes registration password feedback, visibility, and accepted confirmation in English', async () => {
-    window.localStorage.setItem('giatot-language', 'en');
+    window.localStorage.setItem('sogia-language', 'en');
     api.register.mockResolvedValue({ accepted: true });
     renderAt('/register');
     expect(screen.getByRole('button', { name: 'Create account' })).toBeTruthy();
@@ -106,7 +106,7 @@ describe('auth pages', () => {
   });
 
   it('localizes the complete forgot-password request and accepted state in English', async () => {
-    window.localStorage.setItem('giatot-language', 'en');
+    window.localStorage.setItem('sogia-language', 'en');
     api.forgotPassword.mockResolvedValue({ accepted: true });
     renderAt('/forgot-password');
 
@@ -128,13 +128,13 @@ describe('auth pages', () => {
     api.forgotPassword.mockResolvedValue({ accepted: true });
     render(<LanguageProvider><LanguageControls /><AuthSessionProvider value={anonymous}><MemoryRouter initialEntries={['/forgot-password?step=code']}><Routes><Route path="*" element={<AuthPages />} /></Routes></MemoryRouter></AuthSessionProvider></LanguageProvider>);
 
-    expect(screen.getByRole('link', { name: 'GiaTot — trang chủ' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'SoGia — trang chủ' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
-    expect(screen.getByRole('link', { name: 'GiaTot — home page' })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'GiaTot — trang chủ' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'SoGia — home page' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'SoGia — trang chủ' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'VI' }));
-    expect(screen.getByRole('link', { name: 'GiaTot — trang chủ' })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'GiaTot — home page' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'SoGia — trang chủ' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'SoGia — home page' })).toBeNull();
   });
 
   it('updates the unverified alert and accepted resend feedback when locale changes', async () => {
@@ -242,7 +242,7 @@ describe('auth pages', () => {
   });
 
   it('localizes the temporary-lockout state for a login HTTP 429 in English', async () => {
-    localStorage.setItem('giatot-language', 'en');
+    localStorage.setItem('sogia-language', 'en');
     api.login.mockRejectedValue(new AuthApiError(429, 'request_failed'));
     renderAt('/login');
     enter('email', 'mai@example.test'); enter('password', 'Shop-Safe-2026'); submit();
@@ -256,7 +256,7 @@ describe('auth pages', () => {
   });
 
   it('localizes the login password toggle, accessible label, and forgot-password link in English', () => {
-    localStorage.setItem('giatot-language', 'en');
+    localStorage.setItem('sogia-language', 'en');
     renderAt('/login');
 
     expect(screen.getByRole('link', { name: 'Forgot password?' })).toBeTruthy();
@@ -360,7 +360,7 @@ describe('auth pages', () => {
   });
 
   it('localizes the English PIN and reset-password states', async () => {
-    localStorage.setItem('giatot-language', 'en');
+    localStorage.setItem('sogia-language', 'en');
     api.forgotPassword.mockResolvedValue({ accepted: true });
     api.verifyResetCode.mockResolvedValue({ resetToken: 'private-reset-token' });
     api.resetPassword.mockResolvedValue({ reset: true });
@@ -402,7 +402,7 @@ describe('auth pages', () => {
   });
 
   it('shows the localized expired reset state when the API rejects an expired reset token', async () => {
-    localStorage.setItem('giatot-language', 'en');
+    localStorage.setItem('sogia-language', 'en');
     api.resetPassword.mockRejectedValue(new AuthApiError(400, 'reset_token_invalid'));
     renderAt('/forgot-password?step=reset');
 
