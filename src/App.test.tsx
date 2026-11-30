@@ -99,6 +99,17 @@ function cleanupTestEnvironment() {
 afterEach(cleanupTestEnvironment);
 
 describe('homepage document title localization', () => {
+  it('renders SoGia in the shared header and footer without the former brand in the DOM', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ items: [] })));
+    renderAppAt('/');
+
+    const headerBrand = document.querySelector('.site-header .brand');
+    const footer = await screen.findByText(/© 2026 SoGia\./);
+    expect(headerBrand?.textContent).toContain('SoGia');
+    expect(footer).toBeTruthy();
+    expect(document.body.textContent).not.toContain('GiaTot');
+  });
+
   it('updates the application title for English and restores Vietnamese when selected', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ items: [] })));
     renderAppAt('/');
