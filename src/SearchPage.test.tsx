@@ -62,6 +62,9 @@ describe('nested category routes', () => {
     renderCategory('electronics');
 
     expect(await screen.findByRole('heading', { name: 'Điện tử & công nghệ' })).toBeTruthy();
+    // The heading renders as soon as categories resolve; wait for the dependent
+    // product request too, so the request baseline excludes initial page loading.
+    expect(await screen.findByRole('link', { name: 'Sample Computer' })).toBeTruthy();
     const requestCount = fetchMock.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: 'English' }));
     expect(screen.getByRole('heading', { name: 'Electronics & technology' })).toBeTruthy();
