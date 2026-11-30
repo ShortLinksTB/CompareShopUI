@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthSessionProvider } from './auth/AuthSession';
-import { LanguageProvider } from './i18n';
+import { LanguageProvider, useLanguage } from './i18n';
 import { SearchPage } from './SearchPage';
 import { WishlistProvider } from './wishlist/WishlistContext';
 import { CountryProvider } from './country';
@@ -20,6 +20,11 @@ const product = {
   offerSummary: { minPrice: 1200, maxPrice: 1400, offerCount: 2 },
 };
 
+function TestLanguageControls() {
+  const { setLanguage } = useLanguage();
+  return <><button onClick={() => setLanguage('en')}>English</button><button onClick={() => setLanguage('id')}>Indonesia</button></>;
+}
+
 function response(body: unknown) {
   return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) } as Response);
 }
@@ -27,7 +32,7 @@ function response(body: unknown) {
 function renderCategory(slug: string) {
   return render(<CountryProvider initialCountries={TEST_COUNTRIES}><MemoryRouter initialEntries={[`/category/${slug}`]}>
     <AuthSessionProvider value={{ status: 'anonymous', user: null, getAccessToken: async () => null, signIn: vi.fn(), signOut: vi.fn() }}>
-      <LanguageProvider><WishlistProvider><Routes><Route path="/category/:slug" element={<SearchPage />} /></Routes></WishlistProvider></LanguageProvider>
+      <LanguageProvider><TestLanguageControls /><WishlistProvider><Routes><Route path="/category/:slug" element={<SearchPage />} /></Routes></WishlistProvider></LanguageProvider>
     </AuthSessionProvider>
   </MemoryRouter></CountryProvider>);
 }
@@ -49,6 +54,22 @@ function categoryApi(fetchMock: ReturnType<typeof vi.fn>) {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('nested category routes', () => {
+  it('updates translated category headings immediately when the language changes', async () => {
+    const fetchMock = vi.fn();
+    categoryApi(fetchMock);
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderCategory('electronics');
+
+    expect(await screen.findByRole('heading', { name: 'Điện tử & công nghệ' })).toBeTruthy();
+    const requestCount = fetchMock.mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: 'English' }));
+    expect(screen.getByRole('heading', { name: 'Electronics & technology' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Indonesia' }));
+    expect(screen.getByRole('heading', { name: 'Elektronik & teknologi' })).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledTimes(requestCount);
+  });
+
   it('resolves computers from its parent category and loads products by category ID', async () => {
     const fetchMock = vi.fn();
     categoryApi(fetchMock);
