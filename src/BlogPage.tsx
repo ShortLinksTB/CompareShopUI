@@ -33,10 +33,10 @@ export function BlogPage() {
 
   useEffect(() => {
     document.title = language === 'en'
-      ? 'GiaTot - Smart Price Comparison'
+      ? 'SoGia - Smart Price Comparison'
       : language === 'id'
-        ? 'GiaTot - Perbandingan harga cerdas'
-        : 'GiaTot - So sánh giá thông minh';
+        ? 'SoGia - Perbandingan harga cerdas'
+        : 'SoGia - So sánh giá thông minh';
     return () => { document.title = getApplicationTitle(language); };
   }, [language]);
 

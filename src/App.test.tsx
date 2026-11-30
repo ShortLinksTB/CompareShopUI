@@ -89,7 +89,7 @@ function cleanupTestEnvironment() {
   authMock.clear.mockReset().mockResolvedValue();
   authMock.signIn.mockReset().mockResolvedValue();
   localStorage.clear();
-  document.title = 'GiaTot - So sánh giá thông minh';
+  document.title = 'SoGia - So sánh giá thông minh';
   window.history.replaceState({}, '', '/');
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 });
   Object.defineProperty(window, 'innerHeight', { configurable: true, value: 768 });
@@ -99,19 +99,30 @@ function cleanupTestEnvironment() {
 afterEach(cleanupTestEnvironment);
 
 describe('homepage document title localization', () => {
+  it('renders SoGia in the shared header and footer without the former brand in the DOM', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ items: [] })));
+    renderAppAt('/');
+
+    const headerBrand = document.querySelector('.site-header .brand');
+    const footer = await screen.findByText(/© 2026 SoGia\./);
+    expect(headerBrand?.textContent).toContain('SoGia');
+    expect(footer).toBeTruthy();
+    expect(document.body.textContent).not.toContain('GiaTot');
+  });
+
   it('updates the application title for English and restores Vietnamese when selected', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ items: [] })));
     renderAppAt('/');
 
-    await waitFor(() => expect(document.title).toBe('GiaTot - So sánh giá thông minh'));
+    await waitFor(() => expect(document.title).toBe('SoGia - So sánh giá thông minh'));
     fireEvent.click(screen.getByRole('button', { name: 'Change language' }));
     fireEvent.click(screen.getByRole('option', { name: 'EN — English' }));
-    await waitFor(() => expect(document.title).toBe('GiaTot - Smart Price Comparison'));
+    await waitFor(() => expect(document.title).toBe('SoGia - Smart Price Comparison'));
     expect(document.documentElement.lang).toBe('en');
 
     fireEvent.click(screen.getByRole('button', { name: 'Change language' }));
     fireEvent.click(screen.getByRole('option', { name: 'VI — Tiếng Việt' }));
-    await waitFor(() => expect(document.title).toBe('GiaTot - So sánh giá thông minh'));
+    await waitFor(() => expect(document.title).toBe('SoGia - So sánh giá thông minh'));
     expect(document.documentElement.lang).toBe('vi');
   });
 
@@ -121,12 +132,12 @@ describe('homepage document title localization', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Change language' }));
     fireEvent.click(screen.getByRole('option', { name: 'EN — English' }));
-    await waitFor(() => expect(document.title).toBe('GiaTot - Smart Price Comparison'));
+    await waitFor(() => expect(document.title).toBe('SoGia - Smart Price Comparison'));
 
     fireEvent.click(screen.getAllByRole('link', { name: 'Home' })[0]);
     await waitFor(() => {
       expect(window.location.pathname).toBe('/');
-      expect(document.title).toBe('GiaTot - Smart Price Comparison');
+      expect(document.title).toBe('SoGia - Smart Price Comparison');
     });
   });
 });
@@ -151,7 +162,7 @@ describe('browser storage failures', () => {
 
   it('keeps the stored country preference untouched by language selection', () => {
     localStorage.setItem('compareshop.country', 'VN');
-    localStorage.setItem('giatot-language', 'en');
+    localStorage.setItem('sogia-language', 'en');
     renderAppAt('/');
 
     expect(screen.getByRole('button', { name: 'Country: Vietnam' })).toBeTruthy();
@@ -161,7 +172,7 @@ describe('browser storage failures', () => {
     fireEvent.click(screen.getByRole('option', { name: 'ID — Bahasa Indonesia' }));
     expect(document.documentElement.lang).toBe('id');
     expect(localStorage.getItem('compareshop.country')).toBe('VN');
-    expect(localStorage.getItem('giatot-language')).toBe('id');
+    expect(localStorage.getItem('sogia-language')).toBe('id');
   });
 
   it('renders the signed-in header menu with localized Account and selects English through the language provider', () => {
@@ -198,7 +209,7 @@ describe('browser storage failures', () => {
     expect(accountLinkEn.getAttribute('href')).toBe('/account');
     fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));
     expect(signOut).toHaveBeenCalledOnce();
-    expect(localStorage.getItem('giatot-language')).toBe('en');
+    expect(localStorage.getItem('sogia-language')).toBe('en');
     expect(screen.queryByRole('listbox', { name: 'Choose language' })).toBeNull();
   });
 
@@ -231,7 +242,7 @@ describe('browser storage failures', () => {
     fireEvent.click(trigger);
     fireEvent.mouseDown(document.body);
     expect(screen.queryByRole('listbox', { name: 'Choose language' })).toBeNull();
-    expect(localStorage.getItem('giatot-language')).toBeNull();
+    expect(localStorage.getItem('sogia-language')).toBeNull();
   });
 
   it('marks only the matching top navigation route and uses the approved search placeholder', () => {
@@ -255,7 +266,7 @@ describe('browser storage failures', () => {
   });
 
   it('shows the search suggestion error in English when English is selected', async () => {
-    localStorage.setItem('giatot-language', 'en');
+    localStorage.setItem('sogia-language', 'en');
     vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => String(input).includes('/search/suggestions?')
       ? Promise.reject(new Error('offline'))
       : response({ items: [] })));
@@ -469,7 +480,7 @@ describe('Home API data', () => {
   });
 
   it('renders complete English home copy while preserving source-provided catalog names', async () => {
-    localStorage.setItem('giatot-language', 'en');
+    localStorage.setItem('sogia-language', 'en');
     vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => {
       const url = String(input);
       if (url.endsWith('/partners?country=VN')) return response([{ name: 'CellphoneS', slug: 'cellphones', websiteUrl: null }]);
@@ -500,7 +511,7 @@ describe('Home API data', () => {
   });
 
   it('shows English empty states when home collections contain no data', async () => {
-    localStorage.setItem('giatot-language', 'en');
+    localStorage.setItem('sogia-language', 'en');
     vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => String(input).endsWith('/partners?country=VN')
       ? response([])
       : String(input).endsWith('/categories?country=VN') ? response({ items: [] })
@@ -697,7 +708,7 @@ describe('English route copy', () => {
     ['/login', 'Sign in for a better experience'],
     ['/account', 'Personal account'],
   ])('%s renders English application copy', async (path, expectedCopy) => {
-    localStorage.setItem('giatot-language', 'en');
+    localStorage.setItem('sogia-language', 'en');
     vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => String(input).endsWith('/articles/unknown-article')
       ? response(null, false, 404)
       : response({ items: [] })));
@@ -707,12 +718,12 @@ describe('English route copy', () => {
     } else renderAppAt(path);
 
     expect(await screen.findByText(expectedCopy)).toBeTruthy();
-    expect(document.title).toBe('GiaTot - Smart Price Comparison');
+    expect(document.title).toBe('SoGia - Smart Price Comparison');
     expect(screen.queryByText('Đang tải sản phẩm...')).toBeNull();
   });
 
   it('preserves the session account name diacritics when rendering English copy', () => {
-    localStorage.setItem('giatot-language', 'en');
+    localStorage.setItem('sogia-language', 'en');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ items: [] })));
     renderAppAt('/account');
 
@@ -722,7 +733,7 @@ describe('English route copy', () => {
 });
 
 describe('English copy for route controls and accessible labels', () => {
-  beforeEach(() => localStorage.setItem('giatot-language', 'en'));
+  beforeEach(() => localStorage.setItem('sogia-language', 'en'));
 
   it('renders product detail without price-history chart copy in English', async () => {
     vi.stubGlobal('fetch', detailFetch());
@@ -766,7 +777,7 @@ describe('localized shared header search placeholder', () => {
     ['vi', 'Tìm sản phẩm, thương hiệu, mã SKU…'],
     ['en', 'Search products, brands, SKU…'],
   ] as const)('uses the %s placeholder on the registration route', (language, placeholder) => {
-    localStorage.setItem('giatot-language', language);
+    localStorage.setItem('sogia-language', language);
     renderAppAt('/register');
 
     expect(screen.getByPlaceholderText(placeholder)).toBeTruthy();
@@ -801,7 +812,7 @@ it('routes login and registration through the shared auth pages while preserving
   expect(document.querySelector('.site-header')).toBeTruthy();
   cleanup();
   renderAppAtWithSession('/register', anonymous);
-  expect(screen.getByRole('heading', { name: 'Tạo tài khoản GiaTot' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Tạo tài khoản SoGia' })).toBeTruthy();
 });
 
 it('keeps the shared site header and mobile navigation around the expired verification state', async () => {
@@ -1240,7 +1251,7 @@ describe('Product Detail API data', () => {
     expect(thumbnails.map(button => button.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Back view' }));
-    expect((screen.getByRole('img', { name: 'Back view' }) as HTMLImageElement).src).toBe('https://cdn.example/back-1000.jpg');
+    expect((await screen.findByRole('img', { name: 'Back view' }) as HTMLImageElement).src).toBe('https://cdn.example/back-1000.jpg');
     expect(screen.getByRole('button', { name: 'Back view' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('2/2')).toBeTruthy();
   });

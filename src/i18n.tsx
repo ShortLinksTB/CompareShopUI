@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 export type Language = 'vi' | 'en' | 'id';
-const LANGUAGE_STORAGE_KEY = 'giatot-language';
+const LANGUAGE_STORAGE_KEY = 'sogia-language';
+const LEGACY_LANGUAGE_STORAGE_KEY = 'giatot-language';
 type TranslationKey = keyof typeof translations.vi;
 
 function isLanguage(value: unknown): value is Language {
@@ -37,7 +38,14 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 function readSavedLanguage(): Language {
   try {
-    const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    const current = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (current !== null) return isLanguage(current) ? current : 'vi';
+    const saved = window.localStorage.getItem(LEGACY_LANGUAGE_STORAGE_KEY);
+    if (isLanguage(saved)) {
+      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, saved);
+      window.localStorage.removeItem(LEGACY_LANGUAGE_STORAGE_KEY);
+      return saved;
+    }
     return isLanguage(saved) ? saved : 'vi';
   } catch {
     return 'vi';
