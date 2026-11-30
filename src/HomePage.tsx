@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getHomeData, type HomeCategory, type HomeProduct } from './homeApi';
 import { useLanguage } from './i18n';
+import { categoryName } from './categoryNames';
 import { SafeImage } from './components/SafeImage';
 import { ProductCardImage } from './components/ProductCardImage';
 import { WishlistHeart } from './wishlist/WishlistHeart';
@@ -79,7 +80,7 @@ function getPreviewToken(hash: string): string | null {
 }
 
 export function HomePage({ partners, footer }: { partners: React.ReactNode; footer: React.ReactNode }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { country } = useCountry();
   const [categories, setCategories] = useState<HomeCategory[]>([]);
   const [products, setProducts] = useState<HomeProduct[]>([]);
@@ -172,7 +173,7 @@ export function HomePage({ partners, footer }: { partners: React.ReactNode; foot
         </form>
         <div className="popular-searches">
           <span>{t('popularSearch')}</span>
-          {categories.slice(0, 3).map(category => <Link to={`/category/${category.slug}`} key={category.id}>{category.name}</Link>)}
+          {categories.slice(0, 3).map(category => <Link to={`/category/${category.slug}`} key={category.id}>{categoryName(category.slug, language, category.name)}</Link>)}
         </div>
       </div>
 
@@ -195,7 +196,7 @@ export function HomePage({ partners, footer }: { partners: React.ReactNode; foot
       {loading ? <p role="status">{t('loadingCategories')}</p> : error ? null : categories.length ? <div className="category-grid">
         {categories.map(category => <Link className="category-card" to={`/category/${category.slug}`} key={category.id}>
           <span className="category-icon"><CategoryIcon slug={category.slug} /></span>
-          <span className="category-copy"><strong>{category.name}</strong></span>
+          <span className="category-copy"><strong>{categoryName(category.slug, language, category.name)}</strong></span>
         </Link>)}
       </div> : <div className="empty-state"><span>◇</span><h3>{t('noCategories')}</h3></div>}
     </section>

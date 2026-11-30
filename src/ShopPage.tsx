@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from './i18n';
+import { categoryName } from './categoryNames';
 import { uiText } from './uiCopy';
 import { Link, useParams } from 'react-router-dom';
 import { getShop, getShopProducts, type Shop, type ShopProduct, type ShopProductPage } from './shopApi';
@@ -39,7 +40,7 @@ function ShopContent({ shop, products }: { shop: Shop; products: ShopProductPage
       </div>
       {shop.websiteUrl ? <a className="button button-primary" href={shop.websiteUrl} target="_blank" rel="noreferrer">{uiText(language, 'Xem website')} ↗</a> : <button className="button button-primary" type="button" disabled title={uiText(language, 'Website chưa được cung cấp')}>{uiText(language, 'Xem website')} ↗</button>}
     </div>
-    <div className="category-pills"><button className={categoryId === null ? 'active' : ''} onClick={() => setCategoryId(null)}>{uiText(language, 'Tất cả')} ({products.totalItems})</button>{categories.map(category => <button className={categoryId === category.id ? 'active' : ''} key={category.id} onClick={() => setCategoryId(category.id)}>{category.name}</button>)}</div>
+    <div className="category-pills"><button className={categoryId === null ? 'active' : ''} onClick={() => setCategoryId(null)}>{uiText(language, 'Tất cả')} ({products.totalItems})</button>{categories.map(category => <button className={categoryId === category.id ? 'active' : ''} key={category.id} onClick={() => setCategoryId(category.id)}>{categoryName(category.slug, language, category.name)}</button>)}</div>
     {visibleProducts.length ? <div className="product-grid">{visibleProducts.map(product => <ShopProductCard key={product.id} product={product} />)}</div> : <div className="empty-state"><span>⌕</span><h3>{uiText(language, products.items.length ? 'Không có sản phẩm trong danh mục này' : 'Chưa có sản phẩm tại cửa hàng này')}</h3><p>{uiText(language, products.items.length ? 'Chọn danh mục khác để xem sản phẩm.' : 'Sản phẩm sẽ xuất hiện khi cửa hàng có mặt hàng được niêm yết.')}</p></div>}
   </>;
 }

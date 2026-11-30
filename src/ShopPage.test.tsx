@@ -113,7 +113,7 @@ describe('Partner Shop API data', () => {
 
     expect(await screen.findByRole('link', { name: 'Sample Product' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Sample Laptop' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Laptops' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Laptop' }));
     expect(screen.getByRole('link', { name: 'Sample Laptop' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Sample Product' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Tất cả (2)' }));

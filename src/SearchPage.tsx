@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from './i18n';
+import { categoryName } from './categoryNames';
 import { uiText } from './uiCopy';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { getCategories, getProducts, type ProductPage, type SearchCategory } from './searchApi';
@@ -55,6 +56,7 @@ export function SearchPage() {
     return routeSlug ? categories.find(category => category.slug === routeSlug) : undefined;
   }, [categories, slug, categoryQuery]);
   const categoryResolved = !(slug || categoryQuery) || categoriesLoadedFor === country;
+  const selectedCategoryName = selectedCategory ? categoryName(selectedCategory.slug, language, selectedCategory.name) : undefined;
 
   useEffect(() => {
     if (!categoryResolved) return;
@@ -90,8 +92,8 @@ export function SearchPage() {
   };
 
   return <>
-    <div className="page-title"><div><span className="eyebrow">{selectedCategory?.name || uiText(language, 'Tìm kiếm')}</span><h1>{query ? `${uiText(language, 'Kết quả cho')} “${query}”` : selectedCategory?.name || uiText(language, 'Tất cả sản phẩm')}</h1><p className="muted">{data?.totalItems || 0} {uiText(language, 'sản phẩm phù hợp')}</p></div></div>
-    <div className="category-pills"><Link className={!selectedCategory ? 'active' : ''} to={query ? `/search?q=${encodeURIComponent(query)}` : '/search'}>{uiText(language, 'Tất cả')}</Link>{categories.map(category => <Link className={selectedCategory?.id === category.id ? 'active' : ''} key={category.id} to={`/category/${category.slug}${query ? `?q=${encodeURIComponent(query)}` : ''}`}>{category.name}</Link>)}</div>
+    <div className="page-title"><div><span className="eyebrow">{selectedCategoryName || uiText(language, 'Tìm kiếm')}</span><h1>{query ? `${uiText(language, 'Kết quả cho')} “${query}”` : selectedCategoryName || uiText(language, 'Tất cả sản phẩm')}</h1><p className="muted">{data?.totalItems || 0} {uiText(language, 'sản phẩm phù hợp')}</p></div></div>
+    <div className="category-pills"><Link className={!selectedCategory ? 'active' : ''} to={query ? `/search?q=${encodeURIComponent(query)}` : '/search'}>{uiText(language, 'Tất cả')}</Link>{categories.map(category => <Link className={selectedCategory?.id === category.id ? 'active' : ''} key={category.id} to={`/category/${category.slug}${query ? `?q=${encodeURIComponent(query)}` : ''}`}>{categoryName(category.slug, language, category.name)}</Link>)}</div>
     <div className="catalog-layout"><PriceFilters {...filterProps} /><div className="catalog-results"><div className="results-toolbar"><span>{data?.totalItems || 0} {uiText(language, 'sản phẩm')} · {uiText(language, 'Trang')} {page}/{totalPages}</span><button className="filter-mobile-button" onClick={() => setMobileFiltersOpen(true)}>{uiText(language, '☷ Bộ lọc')}</button><span className="view-toggle">▦ ▦</span></div>
       {loading ? <p className="detail-state" role="status">{uiText(language, 'Đang tải sản phẩm...')}</p> : error || categoryError ? <div className="empty-state" role="alert"><h3>{uiText(language, 'Không thể tải dữ liệu tìm kiếm')}</h3><p>{uiText(language, 'Vui lòng thử lại.')}</p><button className="button button-primary" onClick={retry}>{uiText(language, 'Thử lại')}</button></div> : data?.items.length ? <div className="product-grid">{data.items.map(product => <ProductCard key={product.id} product={product} />)}</div> : <div className="empty-state"><span>⌕</span><h3>{uiText(language, slug && !selectedCategory ? 'Không tìm thấy danh mục' : 'Không tìm thấy sản phẩm')}</h3><p>{uiText(language, 'Thử thay đổi từ khóa hoặc bộ lọc của bạn.')}</p></div>}
       {data && !loading && !error && totalPages > 1 && <nav className="pagination" aria-label={uiText(language, 'Phân trang sản phẩm')}><button disabled={page === 1} onClick={() => setPage(page - 1)} aria-label={uiText(language, 'Trang trước')}>←</button>{Array.from({ length: totalPages }, (_, index) => index + 1).map(item => <button className={item === page ? 'active' : ''} key={item} onClick={() => setPage(item)} aria-current={item === page ? 'page' : undefined}>{item}</button>)}<button disabled={page === totalPages} onClick={() => setPage(page + 1)} aria-label={uiText(language, 'Trang sau')}>→</button></nav>}

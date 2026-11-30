@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage, type Language } from './i18n';
+import { categoryName } from './categoryNames';
 import { uiText } from './uiCopy';
 import { Link, useParams } from 'react-router-dom';
 import { getApiBaseUrl } from './auth/runtimeConfig';
@@ -35,6 +36,7 @@ function OfferRow({ offer }: { offer: DetailOffer }) {
 function ProductDetailContent({ data }: { data: DetailData }) {
   const { language } = useLanguage();
   const { product, offers, related } = data;
+  const translatedCategoryName = categoryName(product.category.slug, language, product.category.name);
   const images = product.images ?? [];
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   useEffect(() => setSelectedImageIndex(0), [product.id]);
@@ -46,7 +48,7 @@ function ProductDetailContent({ data }: { data: DetailData }) {
   const minPrice = product.offerSummary.minPrice;
   const sortedOffers = [...offers].sort((a, b) => a.price - b.price);
   return <>
-    <div className="breadcrumbs"><Link to="/">{uiText(language, 'Trang chủ')}</Link><span>/</span><Link to={`/category/${product.category.slug}`}>{product.category.name}</Link><span>/</span><strong>{product.name}</strong></div>
+    <div className="breadcrumbs"><Link to="/">{uiText(language, 'Trang chủ')}</Link><span>/</span><Link to={`/category/${product.category.slug}`}>{translatedCategoryName}</Link><span>/</span><strong>{product.name}</strong></div>
     <section className="product-detail">
       <div className={`detail-gallery${images.length ? '' : ' is-empty'}`}>
         {images.length > 0 && <div className="gallery-thumbs" aria-label={uiText(language, 'Ảnh sản phẩm')}>
@@ -65,7 +67,7 @@ function ProductDetailContent({ data }: { data: DetailData }) {
         <WishlistHeart productId={product.id} className="button button-ghost detail-wishlist-heart" />
         <span className="gallery-count">{images.length ? `${activeImageIndex + 1}/${images.length}` : uiText(language, 'Ảnh chưa có')}</span>
       </div>
-      <div className="detail-copy"><span className="eyebrow">{product.brand || product.category.name}</span><h1>{product.name}</h1><p>{product.description || uiText(language, 'Thông tin mô tả chưa được cung cấp.')}</p><div className="detail-price"><small>{uiText(language, 'Giá tham khảo từ')}</small>{minPrice !== null ? <strong>{money(minPrice)}</strong> : <strong>{uiText(language, 'Chưa có giá')}</strong>}<span>· {product.offerSummary.offerCount} {uiText(language, 'cửa hàng')}</span></div><div className="detail-actions"><button className="button button-primary button-large" onClick={() => document.getElementById('offers')?.scrollIntoView({ behavior: 'smooth' })}>{uiText(language, 'Xem giá tốt nhất ↓')}</button></div></div>
+      <div className="detail-copy"><span className="eyebrow">{product.brand || translatedCategoryName}</span><h1>{product.name}</h1><p>{product.description || uiText(language, 'Thông tin mô tả chưa được cung cấp.')}</p><div className="detail-price"><small>{uiText(language, 'Giá tham khảo từ')}</small>{minPrice !== null ? <strong>{money(minPrice)}</strong> : <strong>{uiText(language, 'Chưa có giá')}</strong>}<span>· {product.offerSummary.offerCount} {uiText(language, 'cửa hàng')}</span></div><div className="detail-actions"><button className="button button-primary button-large" onClick={() => document.getElementById('offers')?.scrollIntoView({ behavior: 'smooth' })}>{uiText(language, 'Xem giá tốt nhất ↓')}</button></div></div>
     </section>
     <div className="detail-tabs"><a className="active" href="#offers">{uiText(language, 'So sánh giá')} ({product.offerSummary.offerCount})</a><a href="#specs">{uiText(language, 'Thông số kỹ thuật')}</a><a href="#reviews">{uiText(language, 'Đánh giá')}</a><a href="#questions">{uiText(language, 'Hỏi đáp')}</a></div>
     <section id="offers" className="detail-section"><div className="section-heading"><div><span className="eyebrow">{uiText(language, 'So sánh giá')}</span><h2>{uiText(language, 'Giá từ các cửa hàng')}</h2></div><span className="muted">{uiText(language, 'Cập nhật theo thời gian thực')}</span></div>{sortedOffers.length ? <div className="offer-list">{sortedOffers.map(offer => <OfferRow key={offer.id} offer={offer} />)}</div> : <div className="empty-state"><h3>{uiText(language, 'Chưa có cửa hàng niêm yết giá')}</h3><p>{uiText(language, 'Thông tin giá sẽ xuất hiện khi có ưu đãi.')}</p></div>}</section>

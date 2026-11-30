@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLanguage } from './i18n';
+import { categoryName } from './categoryNames';
 import { uiText } from './uiCopy';
 import { Link } from 'react-router-dom';
 import { getCompareCandidates, getCompareProduct, type CompareProduct } from './compareApi';
@@ -87,7 +88,7 @@ export function ComparePage() {
         [uiText(language, 'Giá tốt nhất'), ...products.map(product => product.offerSummary.minPrice === null ? uiText(language, 'Chưa có giá') : money(product.offerSummary.minPrice))],
         [uiText(language, 'Số cửa hàng'), ...products.map(product => `${product.offerSummary.offerCount} ${uiText(language, 'cửa hàng')}`)],
         [uiText(language, 'Thương hiệu'), ...products.map(product => product.brand || uiText(language, 'Chưa có thông tin'))],
-        [uiText(language, 'Danh mục'), ...products.map(product => product.category?.name || uiText(language, 'Chưa có thông tin'))],
+        [uiText(language, 'Danh mục'), ...products.map(product => product.category ? categoryName(product.category.slug, language, product.category.name) : uiText(language, 'Chưa có thông tin'))],
         [uiText(language, 'Thông số kỹ thuật'), ...products.map(product => product.specificationGroups.flatMap(group => group.items).map(item => `${item.name}: ${item.value}`).join(' · ') || uiText(language, 'Chưa có thông tin'))],
       ].map((row, index) => <div className={`compare-row ${index === 0 ? 'highlight' : ''}`} key={String(row[0])}>{row.map((cell, i) => <div key={i}>{i === 0 ? <strong>{cell}</strong> : cell}</div>)}</div>)}</div>}
   </>;
