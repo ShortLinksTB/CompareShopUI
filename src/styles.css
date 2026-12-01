@@ -382,17 +382,16 @@
 
 /* Unified country and language control, aligned with the approved selector wireframe. */
 .header-links .market-language-control { position: relative; display: block; flex: 0 0 auto; }
-.market-language-control { --bg:#fff;--fg:#171b24 }
-.market-language-trigger { display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:999px;background:var(--bg);color:var(--fg);font-size:13px;font-weight:600;white-space:nowrap }
+.market-language-trigger { display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:999px;background:inherit;color:inherit;font-size:13px;font-weight:600;white-space:nowrap }
 .market-language-trigger>svg:first-child { width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round }
 .market-language-chevron { width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s }
 .market-language-chevron.is-open { transform:rotate(180deg) }
 .market-language-trigger:hover,.market-language-trigger[aria-expanded="true"] { border-color:var(--primary);background:var(--primary-soft) }
-.market-language-dialog { position:absolute;z-index:80;top:calc(100% + 8px);right:0;width:min(430px,calc(100vw - 24px));padding:20px;border:1px solid var(--border);border-radius:14px;background:var(--bg);color:var(--fg);box-shadow:0 16px 40px rgba(23,27,36,.2) }
+.market-language-dialog { position:absolute;z-index:80;top:calc(100% + 8px);right:0;width:min(430px,calc(100vw - 24px));padding:20px;border:1px solid var(--border);border-radius:14px;background:inherit;color:inherit;box-shadow:0 16px 40px rgba(23,27,36,.2) }
 .market-language-heading { display:flex;align-items:flex-start;justify-content:space-between;gap:16px }
 .market-language-eyebrow { color:var(--primary);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase }
 .market-language-heading h2 { margin:4px 0 0;font-size:24px;line-height:1.2 }
-.market-language-close { width:44px;height:44px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:inherit;font-size:22px }
+.market-language-close { width:44px;height:44px;border:1px solid var(--border);border-radius:9px;background:inherit;color:inherit;font-size:22px }
 .market-language-hint,.market-language-keyboard { color:var(--muted);font-size:12px }
 .market-language-group { margin-top:18px }
 .market-language-group h3 { margin:0 0 8px;font-size:14px;font-weight:800 }
@@ -404,9 +403,9 @@
 .market-language-check { margin-left:auto;color:var(--primary);font-weight:800 }
 .market-language-keyboard { margin:14px 0 0;padding-top:12px;border-top:1px solid var(--border) }
 .market-language-backdrop { display:none }
-.market-language-error { position:absolute;z-index:81;top:calc(100% + 4px);right:0;width:220px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg);font-size:11px;box-shadow:0 8px 20px rgba(0,0,0,.12) }
+.market-language-error { position:absolute;z-index:81;top:calc(100% + 4px);right:0;width:220px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:inherit;color:inherit;font-size:11px;box-shadow:0 8px 20px rgba(0,0,0,.12) }
 .market-language-error button { padding:0;border:0;background:transparent;color:var(--primary);font:inherit;font-weight:700;text-decoration:underline }
-.market-language-suggestion { position:absolute;z-index:81;top:calc(100% + 5px);right:0;display:flex;align-items:center;gap:8px;width:max-content;max-width:min(320px,calc(100vw - 24px));padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg);font-size:11px;box-shadow:0 8px 20px rgba(0,0,0,.12) }
+.market-language-suggestion { position:absolute;z-index:81;top:calc(100% + 5px);right:0;display:flex;align-items:center;gap:8px;width:max-content;max-width:min(320px,calc(100vw - 24px));padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:inherit;color:inherit;font-size:11px;box-shadow:0 8px 20px rgba(0,0,0,.12) }
 .market-language-suggestion button { padding:3px 6px;border:0;border-radius:5px;background:var(--primary-soft);color:var(--primary);font:inherit;font-weight:700;white-space:nowrap }
 .market-language-inline-error { margin:8px 0;color:var(--muted);font-size:12px }
 .market-language-control :focus-visible { outline:2px solid var(--primary);outline-offset:2px }
@@ -423,7 +422,6 @@
   .market-language-keyboard { font-size:10px }
 }
 :root[data-theme="dark"] .site-header:not(.auth-fixed-light) { --primary:#ff7a33;--primary-soft:#2a1b12;--surface:#1d2028;--border:#2a2e37;--muted:#9aa3af;--bg:#13151a;--fg:#eef0f3;color-scheme:dark }
-:root[data-theme="dark"] .site-header:not(.auth-fixed-light) .market-language-control { --bg:#13151a;--fg:#eef0f3 }
 :root[data-theme="dark"] .site-header.auth-fixed-light .market-language-trigger,
 :root[data-theme="dark"] .site-header.auth-fixed-light .market-language-dialog,
 :root[data-theme="dark"] .site-header.auth-fixed-light .market-language-close,
@@ -432,9 +430,7 @@
 :root[data-theme="dark"] .site-header .market-language-option:hover,
 :root[data-theme="dark"] .site-header .market-language-option:focus-visible { background:var(--surface) }
 @media(prefers-color-scheme:dark) {
-  .site-header:not(.auth-fixed-light) .market-language-control { --bg:#13151a;--fg:#eef0f3 }
-  .site-header:not(.auth-fixed-light) .market-language-option:hover,.site-header:not(.auth-fixed-light) .market-language-option:focus-visible { background:#1d2028 }
-  .home-shell .site-header .market-language-control { --bg:#13151a;--fg:#eef0f3 }
+  .site-header:not(.auth-fixed-light) .market-language-option:hover,.site-header:not(.auth-fixed-light) .market-language-option:focus-visible { background:var(--surface) }
   :root:not([data-theme="light"]) .light-shell:has(.auth-page) .site-header.auth-fixed-light .market-language-trigger,
   :root:not([data-theme="light"]) .light-shell:has(.auth-page) .site-header.auth-fixed-light .market-language-dialog,
   :root:not([data-theme="light"]) .light-shell:has(.auth-page) .site-header.auth-fixed-light .market-language-close,
