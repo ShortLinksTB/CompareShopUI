@@ -1,135 +1,110 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { CountryProvider } from './country';
+import { LanguageProvider } from './i18n';
 import { CountrySelection } from './components/CountrySelection';
 import { getActiveCountries } from './countryApi';
 import { TEST_COUNTRIES } from './testCountryData';
 
 function renderPicker() {
-  return render(<CountryProvider><CountrySelection /></CountryProvider>);
-}
-
-function setLocales(languages: string[], language = 'en-US') {
-  vi.stubGlobal('navigator', { languages, language });
+  return render(<LanguageProvider><CountryProvider><CountrySelection /></CountryProvider></LanguageProvider>);
 }
 
 afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-  localStorage.clear();
+  cleanup(); vi.restoreAllMocks(); localStorage.clear();
   vi.mocked(getActiveCountries).mockReset().mockResolvedValue(TEST_COUNTRIES);
 });
 
-describe('country selection', () => {
-  it('offers active countries from the API and asks before applying the first enabled locale region', async () => {
-    setLocales(['en-ID', 'vi-VN']);
+describe('combined country and language selector', () => {
+  it('defaults to VN and presents active countries and all supported languages in one dialog', async () => {
     renderPicker();
-    const picker = await screen.findByRole('button', { name: 'Country: Vietnam' });
-    fireEvent.click(picker);
-    expect(screen.getAllByRole('option').map(option => option.getAttribute('aria-selected'))).toEqual(['true', 'false']);
-    expect(screen.getByRole('option', { name: /Vietnam/ })).toBeTruthy();
-    expect(screen.getByRole('option', { name: /Indonesia/ })).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'Use Indonesia as your country?' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Use ID' }));
-    expect(screen.getByRole('button', { name: 'Country: Indonesia' })).toBeTruthy();
+    const trigger = await screen.findByRole('button', { name: /Quốc gia Việt Nam, ngôn ngữ VI/ });
+    expect(trigger.textContent).toContain('VN · VI');
+    fireEvent.click(trigger);
+    expect(screen.getByRole('dialog', { name: 'Quốc gia & Ngôn ngữ' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Việt Nam Danh mục/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /Indonesia Danh mục/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Tiếng Việt/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /English/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Bahasa Indonesia/ })).toBeTruthy();
+  });
+
+  it('selects and persists country independently from language', async () => {
+    renderPicker();
+    fireEvent.click(await screen.findByRole('button', { name: /Quốc gia Việt Nam/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Indonesia Danh mục/ }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /Quốc gia Indonesia, ngôn ngữ VI/ })).toBeTruthy());
     expect(localStorage.getItem('compareshop.country')).toBe('ID');
-    expect(screen.queryByRole('region')).toBeNull();
-  });
-
-  it('matches the header pill and supports arrow-key navigation and Escape', async () => {
-    renderPicker();
-    const trigger = await screen.findByRole('button', { name: 'Country: Vietnam' });
-    expect(trigger.querySelector('.country-pin')).toBeTruthy();
-    expect(trigger.textContent).toContain('VN');
-
-    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
-    const vietnam = screen.getByRole('option', { name: /Vietnam/ });
-    expect(document.activeElement).toBe(vietnam);
-    fireEvent.keyDown(vietnam, { key: 'ArrowDown' });
-    const indonesia = screen.getByRole('option', { name: /Indonesia/ });
-    expect(document.activeElement).toBe(indonesia);
-    fireEvent.keyDown(document, { key: 'Escape' });
-
-    expect(screen.queryByRole('listbox', { name: 'Choose country' })).toBeNull();
-    expect(document.activeElement).toBe(trigger);
-  });
-
-  it('prefers a valid saved choice over locale and ignores unsupported locale regions', async () => {
-    localStorage.setItem('compareshop.country', 'VN');
-    setLocales(['en-ID', 'fr-FR']);
-    renderPicker();
-    expect(await screen.findByRole('button', { name: 'Country: Vietnam' })).toBeTruthy();
-    expect(screen.queryByRole('region')).toBeNull();
-  });
-
-  it('dismisses only for this render session and suggests again after remount without a saved choice', async () => {
-    setLocales(['en-US'], 'id-ID');
-    const view = renderPicker();
-    await screen.findByRole('button', { name: 'Dismiss' });
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
-    expect(screen.queryByRole('region')).toBeNull();
-    expect(localStorage.getItem('compareshop.country')).toBeNull();
-
-    view.unmount();
-    renderPicker();
-    expect(await screen.findByRole('region', { name: 'Use Indonesia as your country?' })).toBeTruthy();
-  });
-
-  it('falls back to VN for invalid saved values and does not suggest unsupported regions', async () => {
-    localStorage.setItem('compareshop.country', 'XX');
-    setLocales(['not_a_locale', 'en-US'], 'fr-FR');
-    renderPicker();
-    expect(await screen.findByRole('button', { name: 'Country: Vietnam' })).toBeTruthy();
-    expect(screen.queryByRole('region')).toBeNull();
-  });
-
-  it('uses navigator.language when languages has no enabled region and persists explicit changes across reloads', async () => {
-    setLocales(['en-US'], 'id-ID');
-    const view = renderPicker();
-    expect(await screen.findByRole('region', { name: 'Use Indonesia as your country?' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Country: Vietnam' }));
-    fireEvent.click(screen.getByRole('option', { name: /Indonesia/ }));
+    expect(localStorage.getItem('sogia-language')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Quốc gia Indonesia/ }));
+    fireEvent.click(screen.getByRole('button', { name: /English/ }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /Quốc gia Indonesia, ngôn ngữ EN/ })).toBeTruthy());
     expect(localStorage.getItem('compareshop.country')).toBe('ID');
-
-    view.unmount();
-    setLocales(['vi-VN'], 'vi-VN');
-    renderPicker();
-    expect(await screen.findByRole('button', { name: 'Country: Indonesia' })).toBeTruthy();
-    expect(screen.queryByRole('region')).toBeNull();
+    expect(localStorage.getItem('sogia-language')).toBe('en');
   });
 
-  it('keeps the picker usable when storage reads or writes throw and announces failed persistence', async () => {
-    setLocales(['vi-VN']);
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('read blocked'); });
+  it('restores a valid saved country and leaves an unsupported saved country at VN', async () => {
+    localStorage.setItem('compareshop.country', 'ID');
+    const first = renderPicker();
+    expect(await screen.findByRole('button', { name: /Quốc gia Indonesia/ })).toBeTruthy();
+    first.unmount(); localStorage.setItem('compareshop.country', 'XX');
     renderPicker();
-    expect(await screen.findByRole('button', { name: 'Country: Vietnam' })).toBeTruthy();
-
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('write blocked'); });
-    fireEvent.click(screen.getByRole('button', { name: 'Country: Vietnam' }));
-    fireEvent.click(screen.getByRole('option', { name: /Indonesia/ }));
-    expect(screen.getByRole('button', { name: 'Country: Indonesia' })).toBeTruthy();
-    expect(screen.getByRole('status').textContent).toContain('could not be saved');
+    expect(await screen.findByRole('button', { name: /Quốc gia Việt Nam/ })).toBeTruthy();
   });
 
-  it('shows a retry state when the active Country list fails and recovers on retry', async () => {
+  it('keeps the VN default while preserving the browser locale suggestion flow', async () => {
+    vi.stubGlobal('navigator', { languages: ['id-ID'], language: 'id-ID' });
+    renderPicker();
+    expect(await screen.findByRole('button', { name: /Quốc gia Việt Nam/ })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Gợi ý quốc gia' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Dùng ID' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /Quốc gia Indonesia/ })).toBeTruthy());
+    expect(localStorage.getItem('compareshop.country')).toBe('ID');
+  });
+
+  it('keeps country selection usable and announces when local storage rejects the save', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('storage blocked'); });
+    renderPicker();
+    fireEvent.click(await screen.findByRole('button', { name: /Quốc gia Việt Nam/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Indonesia Danh mục/ }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /Quốc gia Indonesia/ })).toBeTruthy());
+    expect(screen.getByRole('status').textContent).toContain('không lưu được');
+  });
+
+  it('keeps the page usable and offers a compact retry when country loading fails', async () => {
     vi.mocked(getActiveCountries).mockRejectedValueOnce(new Error('offline'));
     renderPicker();
-    expect((await screen.findByRole('alert')).textContent).toContain('couldn’t load the active countries');
-
-    vi.mocked(getActiveCountries).mockResolvedValueOnce(TEST_COUNTRIES);
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByRole('button', { name: 'Country: Vietnam' })).toBeTruthy();
+    expect(await screen.findByRole('status')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Quốc gia VN, ngôn ngữ VI/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Thử lại' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Country selection is unavailable' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Thử lại' })).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: /Quốc gia Việt Nam/ }));
+    expect(screen.getByRole('button', { name: /Indonesia Danh mục/ })).toBeTruthy();
   });
 
-  it('falls back to VN when a saved Country is no longer active', async () => {
-    localStorage.setItem('compareshop.country', 'ID');
-    setLocales(['id-ID']);
+  it('handles a one-country catalog without a broken or empty selector', async () => {
     vi.mocked(getActiveCountries).mockResolvedValueOnce([TEST_COUNTRIES[0]]);
     renderPicker();
+    fireEvent.click(await screen.findByRole('button', { name: /Quốc gia Việt Nam/ }));
+    expect(screen.getAllByRole('button', { name: /Danh mục sản phẩm/ })).toHaveLength(1);
+  });
 
-    expect(await screen.findByRole('button', { name: 'Country: Vietnam' })).toBeTruthy();
-    expect(screen.queryByRole('region')).toBeNull();
+  it('supports opening, arrows, Enter, Escape, focus trapping and focus restoration', async () => {
+    renderPicker();
+    const trigger = await screen.findByRole('button', { name: /Quốc gia Việt Nam/ });
+    fireEvent.keyDown(trigger, { key: 'Enter' });
+    const close = screen.getByRole('button', { name: 'Đóng' });
+    expect(document.activeElement).toBe(close);
+    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement?.textContent).toContain('ID');
+    const options = screen.getAllByRole('button').filter(button => button.getAttribute('data-market-option') === 'true');
+    options[0].focus(); fireEvent.keyDown(options[0], { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(options[1]);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 });

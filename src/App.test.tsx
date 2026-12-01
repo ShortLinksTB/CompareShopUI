@@ -115,13 +115,13 @@ describe('homepage document title localization', () => {
     renderAppAt('/');
 
     await waitFor(() => expect(document.title).toBe('SoGia - So sánh giá thông minh'));
-    fireEvent.click(screen.getByRole('button', { name: 'Change language' }));
-    fireEvent.click(screen.getByRole('option', { name: 'EN — English' }));
+    fireEvent.click(screen.getByRole('button', { name: /Quốc gia/ }));
+    fireEvent.click(screen.getByRole('button', { name: /English/ }));
     await waitFor(() => expect(document.title).toBe('SoGia - Smart Price Comparison'));
     expect(document.documentElement.lang).toBe('en');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Change language' }));
-    fireEvent.click(screen.getByRole('option', { name: 'VI — Tiếng Việt' }));
+    fireEvent.click(screen.getByRole('button', { name: /Quốc gia/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Tiếng Việt/ }));
     await waitFor(() => expect(document.title).toBe('SoGia - So sánh giá thông minh'));
     expect(document.documentElement.lang).toBe('vi');
   });
@@ -130,8 +130,8 @@ describe('homepage document title localization', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ items: [] })));
     renderAppAt('/blog');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Change language' }));
-    fireEvent.click(screen.getByRole('option', { name: 'EN — English' }));
+    fireEvent.click(screen.getByRole('button', { name: /Quốc gia/ }));
+    fireEvent.click(screen.getByRole('button', { name: /English/ }));
     await waitFor(() => expect(document.title).toBe('SoGia - Smart Price Comparison'));
 
     fireEvent.click(screen.getAllByRole('link', { name: 'Home' })[0]);
@@ -150,14 +150,14 @@ describe('browser storage failures', () => {
 
     renderAppAt('/');
 
-    expect(screen.getByRole('button', { name: 'Country: Vietnam' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Change language' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Quốc gia.*Việt Nam/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Quốc gia/ })).toBeTruthy();
     expect(document.documentElement.lang).toBe('vi');
     expect(screen.getByRole('link', { name: 'Trang chủ' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Change language' }));
-    fireEvent.click(screen.getByRole('option', { name: 'EN — English' }));
+    fireEvent.click(screen.getByRole('button', { name: /Quốc gia/ }));
+    fireEvent.click(screen.getByRole('button', { name: /English/ }));
     expect(document.documentElement.lang).toBe('en');
-    expect(screen.getByRole('button', { name: 'Change language' }).textContent).toContain('EN');
+    expect(screen.getByRole('button', { name: /Quốc gia/ }).textContent).toContain('EN');
   });
 
   it('keeps the stored country preference untouched by language selection', () => {
@@ -165,11 +165,11 @@ describe('browser storage failures', () => {
     localStorage.setItem('sogia-language', 'en');
     renderAppAt('/');
 
-    expect(screen.getByRole('button', { name: 'Country: Vietnam' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Quốc gia.*Việt Nam/ })).toBeTruthy();
     expect(document.documentElement.lang).toBe('en');
-    expect(screen.getByRole('button', { name: 'Change language' }).textContent).toContain('EN');
-    fireEvent.click(screen.getByRole('button', { name: 'Change language' }));
-    fireEvent.click(screen.getByRole('option', { name: 'ID — Bahasa Indonesia' }));
+    expect(screen.getByRole('button', { name: /Quốc gia/ }).textContent).toContain('EN');
+    fireEvent.click(screen.getByRole('button', { name: /Quốc gia/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Bahasa Indonesia/ }));
     expect(document.documentElement.lang).toBe('id');
     expect(localStorage.getItem('compareshop.country')).toBe('VN');
     expect(localStorage.getItem('sogia-language')).toBe('id');
@@ -183,11 +183,11 @@ describe('browser storage failures', () => {
     const actions = screen.getByRole('navigation', { name: 'Header actions' });
     const controls = Array.from(actions.children);
     expect(controls[0].textContent).toContain('Minh Anh');
-    expect(controls[1].className).toContain('country-selection');
-    expect(controls[2].className).toContain('header-actions-divider');
-    const languageControl = actions.querySelector('.header-language-control');
+    expect(controls[1].className).toContain('header-actions-divider');
+    expect(controls[2].className).toContain('market-language-control');
+    const languageControl = actions.querySelector('.market-language-control');
     expect(languageControl).toBeTruthy();
-    expect(languageControl?.querySelector('button[aria-label="Change language"]')).toBeTruthy();
+    expect(languageControl?.querySelector('.market-language-trigger')).toBeTruthy();
     expect(languageControl?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
 
     fireEvent.click(screen.getByRole('button', { name: /Minh Anh/ }));
@@ -195,13 +195,13 @@ describe('browser storage failures', () => {
     expect(accountLinkVi.getAttribute('href')).toBe('/account');
     fireEvent.click(screen.getByRole('button', { name: /Minh Anh/ }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Change language' }));
-    expect(screen.getByRole('listbox', { name: 'Choose language' })).toBeTruthy();
-    expect(screen.getByRole('option', { name: 'VI — Tiếng Việt' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Country: Vietnam' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Quốc gia/ }));
+    expect(screen.getByRole('dialog', { name: 'Quốc gia & Ngôn ngữ' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Tiếng Việt/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /Quốc gia.*Việt Nam/ })).toBeTruthy();
     expect(screen.getByText('EN')).toBeTruthy();
     expect(screen.getByText('ID')).toBeTruthy();
-    fireEvent.click(screen.getByRole('option', { name: 'EN — English' }));
+    fireEvent.click(screen.getByRole('button', { name: /English/ }));
     expect(document.documentElement.lang).toBe('en');
     fireEvent.click(screen.getByRole('button', { name: /Minh Anh/ }));
     expect(screen.getByRole('menuitem', { name: 'Wishlist' })).toBeTruthy();
@@ -210,7 +210,7 @@ describe('browser storage failures', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));
     expect(signOut).toHaveBeenCalledOnce();
     expect(localStorage.getItem('sogia-language')).toBe('en');
-    expect(screen.queryByRole('listbox', { name: 'Choose language' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Quốc gia & Ngôn ngữ' })).toBeNull();
   });
 
   it('routes anonymous sign-in through AuthSession with the current local path', () => {
@@ -232,16 +232,16 @@ describe('browser storage failures', () => {
 
   it('closes the language selector with Escape or an outside click without changing the selection', () => {
     renderAppAt('/');
-    const trigger = screen.getByRole('button', { name: 'Change language' });
+    const trigger = screen.getByRole('button', { name: /Quốc gia/ });
 
     fireEvent.click(trigger);
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('listbox', { name: 'Choose language' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Quốc gia & Ngôn ngữ' })).toBeNull();
     expect(trigger.textContent).toContain('VI');
 
     fireEvent.click(trigger);
-    fireEvent.mouseDown(document.body);
-    expect(screen.queryByRole('listbox', { name: 'Choose language' })).toBeNull();
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole('dialog', { name: 'Quốc gia & Ngôn ngữ' })).toBeNull();
     expect(localStorage.getItem('sogia-language')).toBeNull();
   });
 
@@ -433,10 +433,10 @@ describe('Home API data', () => {
     }));
     renderAppAt('/');
 
-    const countryPicker = await screen.findByRole('button', { name: 'Country: Indonesia' });
+    const countryPicker = await screen.findByRole('button', { name: /Quốc gia.*Indonesia/ });
     await waitFor(() => expect(requestedUrls).toContain('https://api-compareshop-dev.giamha.online/api/v1/home/showcase?country=ID'));
     fireEvent.click(countryPicker);
-    fireEvent.click(screen.getByRole('option', { name: /Vietnam/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Việt Nam Danh mục/ }));
     await waitFor(() => expect(requestedUrls).toContain('https://api-compareshop-dev.giamha.online/api/v1/home/showcase?country=VN'));
     expect(localStorage.getItem('compareshop.country')).toBe('VN');
     expect(document.documentElement.lang).toBe('vi');
