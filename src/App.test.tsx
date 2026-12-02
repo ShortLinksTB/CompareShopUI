@@ -448,6 +448,27 @@ describe('fixed route themes', () => {
   });
 });
 
+describe('cookie policy routes and entry points', () => {
+  it.each(['/chinh-sach-cookie', '/cookie', '/cookies'])('loads the cookie policy on the real route %s', async path => {
+    renderAppAt(path);
+
+    expect(await screen.findByRole('heading', { name: 'Chính sách cookie', level: 1 })).toBeTruthy();
+    expect(screen.getAllByRole('link', { name: /^Chính sách cookie$/ }).every(link => link.getAttribute('href') === '/chinh-sach-cookie')).toBe(true);
+  });
+
+  it('links to the policy from the support footer and sign-in form', () => {
+    renderAppAt('/login');
+
+    expect(screen.getAllByRole('link', { name: /^Chính sách cookie$/ }).every(link => link.getAttribute('href') === '/chinh-sach-cookie')).toBe(true);
+  });
+
+  it('links to the policy from the registration form', () => {
+    renderAppAt('/register');
+
+    expect(screen.getAllByRole('link', { name: /^Chính sách cookie$/ }).every(link => link.getAttribute('href') === '/chinh-sach-cookie')).toBe(true);
+  });
+});
+
 describe('Home API data', () => {
   it('restores a saved active Country and refreshes home data when the shopper switches countries', async () => {
     localStorage.setItem('compareshop.country', 'ID');
