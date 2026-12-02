@@ -8,6 +8,7 @@ import { CountryProvider } from './country';
 import { AuthSessionProvider, type AuthSessionValue } from './auth/AuthSession';
 import { ProductDetailPage } from './ProductDetailPage';
 import stylesheet from './styles.css?inline';
+import affiliateStyles from './AffiliateDisclosure.css?inline';
 import { TEST_COUNTRIES } from './testCountryData';
 
 const authMock = vi.hoisted(() => ({
@@ -134,6 +135,31 @@ describe('contact page routes and footer', () => {
     expect(stylesheet).toMatch(/@media\s*\(prefers-color-scheme:dark\)[\s\S]*?\.contact-shell\s*\{[^}]*--contact-bg:#13151a/);
     expect(stylesheet).toMatch(/@media\s*\(max-width:639px\)[\s\S]*?\.contact-layout\s*\{\s*grid-template-columns:minmax\(0,1fr\)/);
     expect(stylesheet).toMatch(/\.site-footer \.footer-main>div:last-child\s*\{\s*display:flex/);
+  });
+});
+
+describe('affiliate disclosure page', () => {
+  it('renders the approved public copy on the canonical route and links to it from the footer', () => {
+    renderAppAt('/cong-khai-affiliate');
+
+    expect(screen.getByRole('heading', { name: 'Công khai về liên kết tiếp thị' })).toBeTruthy();
+    expect(document.querySelector('.affiliate-shell')).toBeTruthy();
+    expect(screen.getByText(/Cập nhật lần cuối: 02-12-2026/)).toBeTruthy();
+    expect(screen.getByText(/Phiên bản 1\.0/)).toBeTruthy();
+    expect(screen.getByText(/AccessTrade, có thể là mạng khác trong tương lai/)).toBeTruthy();
+    expect(screen.getByText(/không làm tăng giá bạn trả/)).toBeTruthy();
+    expect(screen.getByText(/không phụ thuộc vào mức hoa hồng/)).toBeTruthy();
+    expect(screen.getByText(/không có quảng cáo nào khác/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Công bố affiliate' }).getAttribute('href')).toBe('/cong-khai-affiliate');
+    expect(document.body.textContent).not.toMatch(/BẢN NHÁP|Căn cứ pháp lý tham khảo|Cần luật sư xem/);
+    expect(document.body.textContent).not.toContain('các chỗ còn cần owner điền');
+  });
+
+  it('uses the legal reference layout with responsive and theme-aware surfaces', () => {
+    expect(stylesheet).toMatch(/\.affiliate-disclosure-content p\s*\{[^}]*background:var\(--affiliate-surface\)/);
+    expect(stylesheet).toMatch(/@media\(max-width:639px\)[\s\S]*?\.affiliate-disclosure-page\s*\{/);
+    expect(stylesheet).toMatch(/:root\[data-theme="dark"\] \.affiliate-shell\s*\{[^}]*--affiliate-surface:#1d2028/);
+    expect(affiliateStyles).toMatch(/\.affiliate-shell \.site-footer[\s\S]*?background: #1d2028/);
   });
 });
 
@@ -1420,6 +1446,14 @@ describe('Product Detail API data', () => {
     expect(screen.getAllByText(/1\.200\.000/).length).toBeGreaterThan(0);
     expect(screen.getByText('Shop Two')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Xem ngay ↗' }).getAttribute('href')).toBe('https://api-compareshop-dev.giamha.online/api/v1/go/9');
+    const buyLink = screen.getByRole('link', { name: 'Xem ngay ↗' });
+    const disclosureId = buyLink.getAttribute('aria-describedby');
+    expect(disclosureId).toBeTruthy();
+    expect(document.getElementById(disclosureId!)?.textContent).toBe('Liên kết tiếp thị: Liên kết mua hàng trên SoGia đi qua mạng tiếp thị liên kết (hiện là AccessTrade, có thể là mạng khác trong tương lai). SoGia có thể nhận hoa hồng khi bạn mua qua liên kết; điều này không làm tăng giá bạn trả. Bạn sẽ được chuyển sang website của nhà bán hàng để xem giá và điều kiện hiện tại.');
+    expect(buyLink.parentElement?.textContent).toContain('Liên kết tiếp thị:');
+    const outboundOfferLinks = screen.getAllByRole('link').filter(link => link.getAttribute('href')?.includes('/go/'));
+    expect(outboundOfferLinks).toHaveLength(1);
+    expect(outboundOfferLinks.every(link => link.getAttribute('aria-describedby') && document.getElementById(link.getAttribute('aria-describedby')!)?.textContent?.startsWith('Liên kết tiếp thị:'))).toBe(true);
     expect(screen.getByText('Storage')).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/products/sample-product-01?country=VN');
     expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/products/1/offers?country=VN');

@@ -9,6 +9,7 @@ import { SafeImage } from './components/SafeImage';
 import { WishlistHeart } from './wishlist/WishlistHeart';
 import { useCountry } from './country';
 import { parseOfferUpdatedAt } from './offerDate';
+import { affiliateCtaDisclosure } from './content/affiliateDisclosure';
 
 const money = (value: number) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(value);
 const age = (value: string, language: Language) => {
@@ -29,7 +30,7 @@ function OfferRow({ offer }: { offer: DetailOffer }) {
     <div className="offer-shop"><strong>{offer.shopName}</strong><span>{age(offer.updatedAt, language)}</span></div>
     <div className="offer-price"><strong>{money(offer.price)}</strong></div>
     <div className="offer-status"><span className="muted">{uiText(language, 'Giá tham khảo')}</span><small>{parseOfferUpdatedAt(offer.updatedAt).toLocaleDateString(language === 'en' ? 'en-US' : language === 'id' ? 'id-ID' : 'vi-VN')}</small></div>
-    <a className="button button-primary" href={`${getApiBaseUrl()}/go/${offer.id}`} target="_blank" rel="noreferrer">{uiText(language, 'Xem ngay')} ↗</a>
+    <div className="offer-action"><a className="button button-primary" href={`${getApiBaseUrl()}/go/${offer.id}`} target="_blank" rel="noreferrer" aria-describedby={`affiliate-disclosure-${offer.id}`}>{uiText(language, 'Xem ngay')} ↗</a><span className="offer-affiliate-disclosure" id={`affiliate-disclosure-${offer.id}`}>{affiliateCtaDisclosure}</span></div>
   </div>;
 }
 
