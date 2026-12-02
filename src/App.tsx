@@ -19,6 +19,9 @@ import { useAuthSession } from './auth/AuthSession';
 import { HomePartners } from './HomePartners';
 import { CountrySelection } from './components/CountrySelection';
 import { useCountry } from './country';
+import { ContactPage } from './ContactPage';
+import { PrivacyPage } from './PrivacyPage';
+import { CONTACT_EMAIL, CONTACT_OPERATOR } from './contactDetails';
 import { TermsPage } from './TermsPage';
 
 function HeaderSessionActions() {
@@ -49,11 +52,9 @@ function HeaderSessionActions() {
 function Header() {
   const navigate = useNavigate();
   const location = useLocation();
-  const languageControlRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [suggestionsError, setSuggestionsError] = useState(false);
-  const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const { language, setLanguage, t } = useLanguage();
   const { country } = useCountry();
   const submit = (event: React.FormEvent) => { event.preventDefault(); if (query.trim()) { setSuggestions([]); navigate(`/search?q=${encodeURIComponent(query.trim())}`); } };
@@ -65,19 +66,6 @@ function Header() {
     return () => { active = false; window.clearTimeout(timer); };
   }, [query, country]);
   const chooseSuggestion = (item: string) => { setQuery(item); setSuggestions([]); navigate(`/search?q=${encodeURIComponent(item)}`); };
-  useEffect(() => {
-    if (!languageMenuOpen) return;
-    const closeOnOutsideClick = (event: MouseEvent) => {
-      if (event.target instanceof Node && !languageControlRef.current?.contains(event.target)) setLanguageMenuOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setLanguageMenuOpen(false); };
-    document.addEventListener('mousedown', closeOnOutsideClick);
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('mousedown', closeOnOutsideClick);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [languageMenuOpen]);
   const activeRoute = (route: 'home' | 'category' | 'featured' | 'blog') => {
     const path = location.pathname;
     if (route === 'home') return path === '/' ? 'active' : undefined;
@@ -85,17 +73,14 @@ function Header() {
     if (route === 'featured') return path === '/search' ? 'active' : undefined;
     return path === '/blog' || path.startsWith('/blog/') ? 'active' : undefined;
   };
-  const options = [
-    { value: 'vi', code: 'VI', label: 'VI — Tiếng Việt', marker: 'VN' },
-    { value: 'en', code: 'EN', label: 'EN — English', marker: 'EN' },
-    { value: 'id', code: 'ID', label: 'ID — Bahasa Indonesia', marker: 'ID' },
-  ] as const;
   const fixedLightAuthRoute = ['/login', '/register', '/verify-email', '/forgot-password'].includes(location.pathname);
-  return <header className={`site-header${fixedLightAuthRoute ? ' auth-fixed-light' : ''}`}><div className="header-inner"><Link className="brand" to="/"><span className="brand-mark">S</span><span>SoGia<small>{language === 'vi' ? 'So sánh giá thông minh' : language === 'id' ? 'Perbandingan harga cerdas' : 'Smart price comparison'}</small></span></Link><span className="header-brand-divider" aria-hidden="true" /><nav className="desktop-nav" aria-label="Primary navigation"><Link className={activeRoute('home')} aria-current={activeRoute('home') ? 'page' : undefined} to="/">{t('home')}</Link><Link className={activeRoute('category')} aria-current={activeRoute('category') ? 'page' : undefined} to="/category/phone">{t('categories')}<svg className="nav-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></Link><Link className={activeRoute('featured')} aria-current={activeRoute('featured') ? 'page' : undefined} to="/search">{t('featured')}</Link><Link className={activeRoute('blog')} aria-current={activeRoute('blog') ? 'page' : undefined} to="/blog">{t('blog')}</Link></nav><div className="header-search-wrap"><form className="header-search" onSubmit={submit}><span>⌕</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('headerSearchPlaceholder')} aria-label={t('searchPlaceholder')} aria-expanded={suggestions.length > 0} aria-controls="search-suggestions" /><button>⌘ K</button></form>{suggestions.length > 0 && <div className="search-suggestions" id="search-suggestions" role="listbox">{suggestions.map((item, index) => <button type="button" role="option" key={`${item}-${index}`} onClick={() => chooseSuggestion(item)}>{item}</button>)}</div>}{suggestionsError && <span className="suggestion-error" role="status">{t('searchSuggestionsUnavailable')}</span>}</div><nav className="header-links" aria-label="Header actions"><HeaderSessionActions /><CountrySelection /><span className="header-actions-divider" aria-hidden="true" /><div className="header-language-control" ref={languageControlRef}><button className="language-trigger" type="button" aria-label="Change language" aria-haspopup="listbox" aria-expanded={languageMenuOpen} aria-controls="header-language-options" onClick={() => setLanguageMenuOpen(open => !open)}><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" /></svg><b>{language.toUpperCase()}</b><svg className={`language-chevron${languageMenuOpen ? ' is-open' : ''}`} aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></button>{languageMenuOpen && <div className="language-menu" id="header-language-options" role="listbox" aria-label="Choose language">{options.map(option => <button className={`language-option${language === option.value ? ' selected' : ''}`} type="button" role="option" aria-selected={language === option.value} key={option.value} onClick={() => { setLanguage(option.value); setLanguageMenuOpen(false); }}><span className={`language-marker language-marker-${option.value}`} aria-hidden="true">{option.marker}</span><span>{option.label}</span>{language === option.value && <span className="language-check" aria-hidden="true">✓</span>}</button>)}</div>}</div></nav><button className="mobile-search" onClick={() => navigate('/search')}>⌕</button></div></header>;
+  return <header className={`site-header${fixedLightAuthRoute ? ' auth-fixed-light' : ''}`}><div className="header-inner"><Link className="brand" to="/"><span className="brand-mark">S</span><span>SoGia<small>{language === 'vi' ? 'So sánh giá thông minh' : language === 'id' ? 'Perbandingan harga cerdas' : 'Smart price comparison'}</small></span></Link><span className="header-brand-divider" aria-hidden="true" /><nav className="desktop-nav" aria-label="Primary navigation"><Link className={activeRoute('home')} aria-current={activeRoute('home') ? 'page' : undefined} to="/">{t('home')}</Link><Link className={activeRoute('category')} aria-current={activeRoute('category') ? 'page' : undefined} to="/category/phone">{t('categories')}<svg className="nav-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg></Link><Link className={activeRoute('featured')} aria-current={activeRoute('featured') ? 'page' : undefined} to="/search">{t('featured')}</Link><Link className={activeRoute('blog')} aria-current={activeRoute('blog') ? 'page' : undefined} to="/blog">{t('blog')}</Link></nav><div className="header-search-wrap"><form className="header-search" onSubmit={submit}><span>⌕</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('headerSearchPlaceholder')} aria-label={t('searchPlaceholder')} aria-expanded={suggestions.length > 0} aria-controls="search-suggestions" /><button>⌘ K</button></form>{suggestions.length > 0 && <div className="search-suggestions" id="search-suggestions" role="listbox">{suggestions.map((item, index) => <button type="button" role="option" key={`${item}-${index}`} onClick={() => chooseSuggestion(item)}>{item}</button>)}</div>}{suggestionsError && <span className="suggestion-error" role="status">{t('searchSuggestionsUnavailable')}</span>}</div><nav className="header-links" aria-label="Header actions"><HeaderSessionActions /><span className="header-actions-divider" aria-hidden="true" /><CountrySelection /></nav><button className="mobile-search" onClick={() => navigate('/search')}>⌕</button></div></header>;
 }
 function BottomNav() {
   const location = useLocation(); const { t } = useLanguage(); return <nav className="bottom-nav" aria-label="Primary navigation"><Link className={location.pathname === '/' ? 'active' : ''} to="/">⌂<span>{t('home')}</span></Link><Link className={location.pathname.startsWith('/category') ? 'active' : ''} to="/category/phone">◫<span>{t('categories')}</span></Link><Link className={location.pathname === '/wishlist' ? 'active' : ''} to="/wishlist">♡<span>{t('wishlist')}</span></Link><Link className={location.pathname.startsWith('/blog') ? 'active' : ''} to="/blog">▤<span>{t('blog')}</span></Link><Link className={location.pathname === '/account' ? 'active' : ''} to="/account">♙<span>{t('account')}</span></Link></nav>; }
 function getShellClass(pathname: string) {
+  if (pathname === '/lien-he' || pathname === '/contact') return 'contact-shell';
+  if (pathname === '/chinh-sach-bao-mat' || pathname === '/privacy') return 'privacy-shell';
   if (/^\/product\/[^/]+$/.test(pathname)) return 'product-shell';
   if (/^\/shops\/[^/]+$/.test(pathname)) return 'shop-shell';
   if (pathname === '/blog' || /^\/blog\/[^/]+$/.test(pathname)) return 'blog-shell';
@@ -104,16 +89,16 @@ function getShellClass(pathname: string) {
   }
   return 'home-shell';
 }
-function Shell({ children }: { children: React.ReactNode }) { const location = useLocation(); return <div className={getShellClass(location.pathname)}><Header /><main className="container">{children}</main><BottomNav /></div>; }
+function Shell({ children }: { children: React.ReactNode }) { const location = useLocation(); return <div className={getShellClass(location.pathname)}><Header /><main className="container">{children}</main><Footer /><BottomNav /></div>; }
 function Footer() {
-  const { t } = useLanguage(); return <footer className="site-footer"><div className="footer-main"><div className="footer-brand"><Link className="brand" to="/"><span className="brand-mark">S</span><span>SoGia<small>{t('newsletterStoreTagline')}</small></span></Link><p>{t('footerTagline')}</p><div className="social-links"><span>f</span><span>◎</span><span>in</span></div></div><div><strong>{t('about')}</strong><Link to="/blog">{t('blog')}</Link><Link to="/account">{t('account')}</Link><Link to="/shops/techmart">{t('partnerLink')}</Link></div><div><strong>{t('exploreMenu')}</strong><Link to="/search">{t('categories')}</Link><Link to="/compare">{t('compareProducts')}</Link><Link to="/wishlist">{t('trackPrices')}</Link></div><div><strong>{t('support')}</strong><Link to="/search">{t('helpCenter')}</Link><Link to="/dieu-khoan">{t('terms')}</Link><Link to="/account">{t('privacyPolicy')}</Link></div></div><div className="footer-bottom"><span>© 2026 SoGia. {t('allRightsReserved')}</span><span>{t('madeForSmarterShopping')} <b>♥</b></span></div></footer>; }
+  const { t } = useLanguage(); return <footer className="site-footer"><div className="footer-main"><div className="footer-brand"><Link className="brand" to="/"><span className="brand-mark">S</span><span>SoGia<small>{t('newsletterStoreTagline')}</small></span></Link><p>{t('footerTagline')}</p><p className="footer-operator">Đơn vị vận hành: {CONTACT_OPERATOR}<br /><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p><div className="social-links"><span>f</span><span>◎</span><span>in</span></div></div><div><strong>{t('about')}</strong><Link to="/blog">{t('blog')}</Link><Link to="/account">{t('account')}</Link><Link to="/shops/techmart">{t('partnerLink')}</Link></div><div><strong>{t('exploreMenu')}</strong><Link to="/search">{t('categories')}</Link><Link to="/compare">{t('compareProducts')}</Link><Link to="/wishlist">{t('trackPrices')}</Link></div><div><strong>{t('support')}</strong><Link to="/search">{t('helpCenter')}</Link><Link to="/lien-he">Liên hệ</Link><Link to="/dieu-khoan">Điều khoản</Link><Link to="/chinh-sach-bao-mat">Quyền riêng tư</Link><Link to="/chinh-sach-cookie">Cookie</Link><Link to="/khieu-nai">Khiếu nại</Link><Link to="/cong-khai-affiliate">Công bố affiliate</Link></div></div><div className="footer-bottom"><span>© 2026 SoGia. {t('allRightsReserved')}</span><span>{t('madeForSmarterShopping')} <b>♥</b></span></div></footer>; }
 export function App() {
   const location = useLocation();
   const { language } = useLanguage();
   useEffect(() => {
     document.title = getApplicationTitle(language);
   }, [language]);
-  const routeContent = <Shell><Routes><Route path="/" element={<HomePage partners={<HomePartners />} footer={<Footer />} />} /><Route path="/search" element={<SearchPage />} /><Route path="/category/:slug" element={<SearchPage />} /><Route path="/product/:slug" element={<ProductDetailPage />} /><Route path="/compare" element={<ComparePage />} /><Route path="/blog" element={<BlogPage />} /><Route path="/blog/:slug" element={<BlogDetailPage />} /><Route path="/shops/:slug" element={<ShopPage />} /><Route path="/wishlist" element={<WishlistPage />} /><Route path="/dieu-khoan" element={<TermsPage />} /><Route path="/terms" element={<Navigate to="/dieu-khoan" replace />} /><Route path="/dieu-khoan-su-dung" element={<Navigate to="/dieu-khoan" replace />} /><Route path="/login" element={<AuthPages />} /><Route path="/register" element={<AuthPages />} /><Route path="/verify-email" element={<AuthPages />} /><Route path="/forgot-password" element={<AuthPages />} /><Route path="/account" element={<AccountPage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes></Shell>;
+  const routeContent = <Shell><Routes><Route path="/" element={<HomePage partners={<HomePartners />} />} /><Route path="/lien-he" element={<ContactPage />} /><Route path="/contact" element={<Navigate to="/lien-he" replace />} /><Route path="/chinh-sach-bao-mat" element={<PrivacyPage />} /><Route path="/privacy" element={<Navigate to="/chinh-sach-bao-mat" replace />} /><Route path="/dieu-khoan" element={<TermsPage />} /><Route path="/terms" element={<Navigate to="/dieu-khoan" replace />} /><Route path="/dieu-khoan-su-dung" element={<Navigate to="/dieu-khoan" replace />} /><Route path="/search" element={<SearchPage />} /><Route path="/category/:slug" element={<SearchPage />} /><Route path="/product/:slug" element={<ProductDetailPage />} /><Route path="/compare" element={<ComparePage />} /><Route path="/blog" element={<BlogPage />} /><Route path="/blog/:slug" element={<BlogDetailPage />} /><Route path="/shops/:slug" element={<ShopPage />} /><Route path="/wishlist" element={<WishlistPage />} /><Route path="/login" element={<AuthPages />} /><Route path="/register" element={<AuthPages />} /><Route path="/verify-email" element={<AuthPages />} /><Route path="/forgot-password" element={<AuthPages />} /><Route path="/account" element={<AccountPage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes></Shell>;
   if (['/login', '/register', '/verify-email', '/forgot-password'].includes(location.pathname)) return routeContent;
   return <WishlistProvider>{routeContent}</WishlistProvider>;
 }

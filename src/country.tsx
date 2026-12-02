@@ -10,6 +10,9 @@ type CountryState = {
   countries: ActiveCountry[];
   suggestion: string | null;
   persistenceError: boolean;
+  loading: boolean;
+  loadError: boolean;
+  retry: () => void;
   selectCountry: (country: string) => void;
   dismissSuggestion: () => void;
 };
@@ -39,16 +42,6 @@ function getLocaleSuggestion(countries: ActiveCountry[]): string | null {
 
 function readSavedCountry(): string | null {
   try { return window.localStorage.getItem(COUNTRY_STORAGE_KEY); } catch { return null; }
-}
-
-function CountryLoadState({ retry, loading }: { retry: () => void; loading: boolean }) {
-  return <main className="country-load-state" role={loading ? 'status' : undefined}>
-    {loading ? <p>Loading available countries…</p> : <div role="alert">
-      <h1>Country selection is unavailable</h1>
-      <p>We couldn’t load the active countries and catalog. Please try again.</p>
-      <button className="button button-primary" type="button" onClick={retry}>Try again</button>
-    </div>}
-  </main>;
 }
 
 export function CountryProvider({ children, initialCountries }: { children: ReactNode; initialCountries?: ActiveCountry[] }) {
@@ -110,16 +103,19 @@ export function CountryProvider({ children, initialCountries }: { children: Reac
     try { window.localStorage.setItem(COUNTRY_STORAGE_KEY, nextCountry); } catch { setPersistenceError(true); }
   }, [countries]);
 
+  const retry = useCallback(() => setLoadAttempt(attempt => attempt + 1), []);
   const value = useMemo<CountryState>(() => ({
     country,
     countries,
     suggestion,
     persistenceError,
+    loading,
+    loadError,
+    retry,
     selectCountry,
     dismissSuggestion: () => setSuggestion(null),
-  }), [country, countries, suggestion, persistenceError, selectCountry]);
+  }), [country, countries, suggestion, persistenceError, loading, loadError, retry, selectCountry]);
 
-  if (loading || loadError) return <CountryLoadState loading={loading} retry={() => setLoadAttempt(attempt => attempt + 1)} />;
   return <CountryContext.Provider value={value}>{children}</CountryContext.Provider>;
 }
 

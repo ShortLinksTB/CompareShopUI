@@ -79,7 +79,7 @@ function getPreviewToken(hash: string): string | null {
   try { return decodeURIComponent(fragment).trim() || null; } catch { return null; }
 }
 
-export function HomePage({ partners, footer }: { partners: React.ReactNode; footer: React.ReactNode }) {
+export function HomePage({ partners }: { partners: React.ReactNode }) {
   const { t, language } = useLanguage();
   const { country } = useCountry();
   const [categories, setCategories] = useState<HomeCategory[]>([]);
@@ -237,6 +237,5 @@ export function HomePage({ partners, footer }: { partners: React.ReactNode; foot
       <button className="button button-primary" onClick={() => load()}>{t('tryAgain')}</button>
     </div>}
     {partners}
-    {footer}
   </>;
 }
