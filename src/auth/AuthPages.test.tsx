@@ -351,8 +351,8 @@ describe('auth pages', () => {
     window.history.replaceState({}, '', path);
     render(<LanguageProvider><AuthSessionProvider value={anonymous}><MemoryRouter initialEntries={[path]}><Routes><Route path="*" element={<><AuthPages /><LanguageControls /></>} /></Routes></MemoryRouter></AuthSessionProvider></LanguageProvider>);
 
-    const vietnameseBody = 'Tài khoản của bạn đã sẵn sàng. Đăng nhập để lưu sản phẩm và theo dõi giá.';
-    const englishBody = 'Your account is ready. Sign in to save products and track prices.';
+    const vietnameseBody = 'Tài khoản của bạn đã sẵn sàng. Đăng nhập để lưu sản phẩm yêu thích.';
+    const englishBody = 'Your account is ready. Sign in to save favorite products.';
     expect(await screen.findByText(vietnameseBody)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(screen.getByText(englishBody)).toBeTruthy();
