@@ -449,11 +449,19 @@ describe('fixed route themes', () => {
 });
 
 describe('cookie policy routes and entry points', () => {
-  it.each(['/chinh-sach-cookie', '/cookie', '/cookies'])('loads the cookie policy on the real route %s', async path => {
+  it.each(['/chinh-sach-cookie', '/cookies'])('loads the cookie policy on the real route %s', async path => {
     renderAppAt(path);
 
     expect(await screen.findByRole('heading', { name: 'Chính sách cookie', level: 1 })).toBeTruthy();
-    expect(screen.getAllByRole('link', { name: /^Chính sách cookie$/ }).every(link => link.getAttribute('href') === '/chinh-sach-cookie')).toBe(true);
+    expect(screen.getByRole('link', { name: 'Tuỳ chọn cookie' }).getAttribute('href')).toBe('/cookie');
+  });
+
+  it('opens the cookie preferences route from the policy and returns to policy', async () => {
+    renderAppAt('/cookie');
+
+    expect(await screen.findByRole('heading', { name: 'Tuỳ chọn cookie', level: 1 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Tuỳ chọn riêng chưa được cung cấp' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Đọc Chính sách cookie' }).getAttribute('href')).toBe('/chinh-sach-cookie');
   });
 
   it('links to the policy from the support footer and sign-in form', () => {
