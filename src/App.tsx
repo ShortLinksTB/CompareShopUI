@@ -23,6 +23,7 @@ import { ContactPage } from './ContactPage';
 import { AffiliateDisclosurePage } from './AffiliateDisclosurePage';
 import { PrivacyPage } from './PrivacyPage';
 import { CONTACT_EMAIL, CONTACT_OPERATOR } from './contactDetails';
+import { TermsPage } from './TermsPage';
 
 function HeaderSessionActions() {
   const session = useAuthSession();
@@ -85,7 +86,7 @@ function getShellClass(pathname: string) {
   if (/^\/product\/[^/]+$/.test(pathname)) return 'product-shell';
   if (/^\/shops\/[^/]+$/.test(pathname)) return 'shop-shell';
   if (pathname === '/blog' || /^\/blog\/[^/]+$/.test(pathname)) return 'blog-shell';
-  if (pathname === '/' || pathname === '/search' || /^\/category\/[^/]+$/.test(pathname) || ['/compare', '/wishlist', '/login', '/register', '/verify-email', '/forgot-password', '/account'].includes(pathname)) {
+  if (pathname === '/' || pathname === '/search' || /^\/category\/[^/]+$/.test(pathname) || ['/compare', '/wishlist', '/login', '/register', '/verify-email', '/forgot-password', '/account', '/dieu-khoan', '/terms', '/dieu-khoan-su-dung'].includes(pathname)) {
     return pathname === '/' ? 'home-shell' : 'light-shell';
   }
   return 'home-shell';
@@ -99,7 +100,7 @@ export function App() {
   useEffect(() => {
     document.title = getApplicationTitle(language);
   }, [language]);
-  const routeContent = <Shell><Routes><Route path="/" element={<HomePage partners={<HomePartners />} />} /><Route path="/lien-he" element={<ContactPage />} /><Route path="/cong-khai-affiliate" element={<AffiliateDisclosurePage />} /><Route path="/contact" element={<Navigate to="/lien-he" replace />} /><Route path="/chinh-sach-bao-mat" element={<PrivacyPage />} /><Route path="/privacy" element={<Navigate to="/chinh-sach-bao-mat" replace />} /><Route path="/search" element={<SearchPage />} /><Route path="/category/:slug" element={<SearchPage />} /><Route path="/product/:slug" element={<ProductDetailPage />} /><Route path="/compare" element={<ComparePage />} /><Route path="/blog" element={<BlogPage />} /><Route path="/blog/:slug" element={<BlogDetailPage />} /><Route path="/shops/:slug" element={<ShopPage />} /><Route path="/wishlist" element={<WishlistPage />} /><Route path="/login" element={<AuthPages />} /><Route path="/register" element={<AuthPages />} /><Route path="/verify-email" element={<AuthPages />} /><Route path="/forgot-password" element={<AuthPages />} /><Route path="/account" element={<AccountPage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes></Shell>;
+  const routeContent = <Shell><Routes><Route path="/" element={<HomePage partners={<HomePartners />} />} /><Route path="/lien-he" element={<ContactPage />} /><Route path="/cong-khai-affiliate" element={<AffiliateDisclosurePage />} /><Route path="/contact" element={<Navigate to="/lien-he" replace />} /><Route path="/chinh-sach-bao-mat" element={<PrivacyPage />} /><Route path="/privacy" element={<Navigate to="/chinh-sach-bao-mat" replace />} /><Route path="/dieu-khoan" element={<TermsPage />} /><Route path="/terms" element={<Navigate to="/dieu-khoan" replace />} /><Route path="/dieu-khoan-su-dung" element={<Navigate to="/dieu-khoan" replace />} /><Route path="/search" element={<SearchPage />} /><Route path="/category/:slug" element={<SearchPage />} /><Route path="/product/:slug" element={<ProductDetailPage />} /><Route path="/compare" element={<ComparePage />} /><Route path="/blog" element={<BlogPage />} /><Route path="/blog/:slug" element={<BlogDetailPage />} /><Route path="/shops/:slug" element={<ShopPage />} /><Route path="/wishlist" element={<WishlistPage />} /><Route path="/login" element={<AuthPages />} /><Route path="/register" element={<AuthPages />} /><Route path="/verify-email" element={<AuthPages />} /><Route path="/forgot-password" element={<AuthPages />} /><Route path="/account" element={<AccountPage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes></Shell>;
   if (['/login', '/register', '/verify-email', '/forgot-password'].includes(location.pathname)) return routeContent;
   return <WishlistProvider>{routeContent}</WishlistProvider>;
 }
