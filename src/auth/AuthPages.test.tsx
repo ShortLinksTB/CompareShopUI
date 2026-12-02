@@ -41,6 +41,7 @@ describe('auth pages', () => {
     expect(screen.getByRole('heading', { name: 'Đăng nhập lại' })).toBeTruthy();
     expect(screen.getByText('Bạn sẽ quay về trang đang xem sau khi đăng nhập.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Đăng nhập lại' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Chính sách quyền riêng tư' }).getAttribute('href')).toBe('/chinh-sach-bao-mat');
 
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(screen.getByRole('alert').textContent).toBe('Your session has expired. Please sign in again. Your wishlist is still saved.');
@@ -83,6 +84,8 @@ describe('auth pages', () => {
     api.register.mockResolvedValue({ accepted: true });
     renderAt('/register');
     expect(screen.getByRole('button', { name: 'Tạo tài khoản' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Chính sách quyền riêng tư' }).getAttribute('href')).toBe('/chinh-sach-bao-mat');
+    expect(screen.getByRole('link', { name: 'Điều khoản sử dụng' }).getAttribute('href')).toBe('/dieu-khoan');
     enter('email', 'mai@example.test'); enter('password', 'Shop-Safe-2026'); submit();
     expect(await screen.findByRole('heading', { name: 'Kiểm tra email của bạn' })).toBeTruthy();
     expect(screen.getByText(/Nếu địa chỉ email có thể đăng ký/)).toBeTruthy();
@@ -348,8 +351,8 @@ describe('auth pages', () => {
     window.history.replaceState({}, '', path);
     render(<LanguageProvider><AuthSessionProvider value={anonymous}><MemoryRouter initialEntries={[path]}><Routes><Route path="*" element={<><AuthPages /><LanguageControls /></>} /></Routes></MemoryRouter></AuthSessionProvider></LanguageProvider>);
 
-    const vietnameseBody = 'Tài khoản của bạn đã sẵn sàng. Đăng nhập để lưu sản phẩm và theo dõi giá.';
-    const englishBody = 'Your account is ready. Sign in to save products and track prices.';
+    const vietnameseBody = 'Tài khoản của bạn đã sẵn sàng. Đăng nhập để lưu sản phẩm yêu thích.';
+    const englishBody = 'Your account is ready. Sign in to save favorite products.';
     expect(await screen.findByText(vietnameseBody)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(screen.getByText(englishBody)).toBeTruthy();

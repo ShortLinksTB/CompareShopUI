@@ -32,8 +32,8 @@ export function WishlistPage() {
   };
 
   return <div className="wishlist-page">
-    <div className="page-title"><div><span className="eyebrow">{uiText(language, 'Cá nhân')}</span><h1>{uiText(language, 'Sản phẩm yêu thích')}</h1><p className="muted">{uiText(language, 'Theo dõi giá và nhận thông báo khi sản phẩm giảm giá.')}</p></div></div>
-    <div className="wishlist-tabs"><button className="active" type="button">{uiText(language, 'Sản phẩm đã lưu')} ({status === 'loading' ? '…' : status === 'loaded' ? items.length : 0})</button><button type="button" disabled>{uiText(language, 'Theo dõi giá')}</button></div>
+    <div className="page-title"><div><span className="eyebrow">{uiText(language, 'Cá nhân')}</span><h1>{uiText(language, 'Sản phẩm yêu thích')}</h1><p className="muted">{uiText(language, 'Lưu lại sản phẩm bạn quan tâm để dễ dàng tìm thấy sau này.')}</p></div></div>
+    <div className="wishlist-tabs"><button className="active" type="button">{uiText(language, 'Sản phẩm đã lưu')} ({status === 'loading' ? '…' : status === 'loaded' ? items.length : 0})</button></div>
     {status === 'loading' && <WishlistSkeleton />}
     {status === 'anonymous' && <div className="empty-state wishlist-unauthenticated-state"><span>♡</span><h3>{uiText(language, 'Đăng nhập để xem sản phẩm đã lưu')}</h3><div className="wishlist-unauthenticated__actions"><p>{uiText(language, 'Danh sách yêu thích chỉ hiển thị cho tài khoản đã xác thực.')}</p>{signInFailed && <p role="alert">{uiText(language, 'Không thể mở đăng nhập. Vui lòng thử lại.')}</p>}<button className="button button-primary wishlist-unauthenticated__cta" type="button" onClick={() => void startSignIn()} disabled={signInStarting}>{signInStarting ? uiText(language, 'Đang chuyển đến đăng nhập…') : uiText(language, 'Đăng nhập')}</button></div></div>}
     {status === 'error' && <div className="empty-state" role="alert"><h3>{uiText(language, 'Không thể tải sản phẩm yêu thích')}</h3><p>{uiText(language, 'Vui lòng thử lại.')}</p><button className="button button-primary" type="button" onClick={reload}>{uiText(language, 'Thử lại')}</button></div>}

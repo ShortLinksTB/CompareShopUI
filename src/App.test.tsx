@@ -100,6 +100,16 @@ function cleanupTestEnvironment() {
 afterEach(cleanupTestEnvironment);
 
 describe('contact page routes and footer', () => {
+  it('serves the privacy page on its canonical route, redirects its alias, and links from the footer', async () => {
+    renderAppAt('/chinh-sach-bao-mat');
+    expect(await screen.findByRole('heading', { name: 'Chính sách quyền riêng tư' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Quyền riêng tư' }).getAttribute('href')).toBe('/chinh-sach-bao-mat');
+    cleanup();
+    renderAppAt('/privacy');
+    expect(await screen.findByRole('heading', { name: 'Chính sách quyền riêng tư' })).toBeTruthy();
+    await waitFor(() => expect(window.location.pathname).toBe('/chinh-sach-bao-mat'));
+  });
+
   it('renders the approved contact information and legal links on the canonical route', async () => {
     renderAppAt('/lien-he');
 
