@@ -19,6 +19,7 @@ import { useAuthSession } from './auth/AuthSession';
 import { HomePartners } from './HomePartners';
 import { CountrySelection } from './components/CountrySelection';
 import { useCountry } from './country';
+import { TermsPage } from './TermsPage';
 
 function HeaderSessionActions() {
   const session = useAuthSession();
@@ -98,21 +99,21 @@ function getShellClass(pathname: string) {
   if (/^\/product\/[^/]+$/.test(pathname)) return 'product-shell';
   if (/^\/shops\/[^/]+$/.test(pathname)) return 'shop-shell';
   if (pathname === '/blog' || /^\/blog\/[^/]+$/.test(pathname)) return 'blog-shell';
-  if (pathname === '/' || pathname === '/search' || /^\/category\/[^/]+$/.test(pathname) || ['/compare', '/wishlist', '/login', '/register', '/verify-email', '/forgot-password', '/account'].includes(pathname)) {
+  if (pathname === '/' || pathname === '/search' || /^\/category\/[^/]+$/.test(pathname) || ['/compare', '/wishlist', '/login', '/register', '/verify-email', '/forgot-password', '/account', '/dieu-khoan', '/terms', '/dieu-khoan-su-dung'].includes(pathname)) {
     return pathname === '/' ? 'home-shell' : 'light-shell';
   }
   return 'home-shell';
 }
 function Shell({ children }: { children: React.ReactNode }) { const location = useLocation(); return <div className={getShellClass(location.pathname)}><Header /><main className="container">{children}</main><BottomNav /></div>; }
 function Footer() {
-  const { t } = useLanguage(); return <footer className="site-footer"><div className="footer-main"><div className="footer-brand"><Link className="brand" to="/"><span className="brand-mark">S</span><span>SoGia<small>{t('newsletterStoreTagline')}</small></span></Link><p>{t('footerTagline')}</p><div className="social-links"><span>f</span><span>◎</span><span>in</span></div></div><div><strong>{t('about')}</strong><Link to="/blog">{t('blog')}</Link><Link to="/account">{t('account')}</Link><Link to="/shops/techmart">{t('partnerLink')}</Link></div><div><strong>{t('exploreMenu')}</strong><Link to="/search">{t('categories')}</Link><Link to="/compare">{t('compareProducts')}</Link><Link to="/wishlist">{t('trackPrices')}</Link></div><div><strong>{t('support')}</strong><Link to="/search">{t('helpCenter')}</Link><Link to="/account">{t('terms')}</Link><Link to="/account">{t('privacyPolicy')}</Link></div></div><div className="footer-bottom"><span>© 2026 SoGia. {t('allRightsReserved')}</span><span>{t('madeForSmarterShopping')} <b>♥</b></span></div></footer>; }
+  const { t } = useLanguage(); return <footer className="site-footer"><div className="footer-main"><div className="footer-brand"><Link className="brand" to="/"><span className="brand-mark">S</span><span>SoGia<small>{t('newsletterStoreTagline')}</small></span></Link><p>{t('footerTagline')}</p><div className="social-links"><span>f</span><span>◎</span><span>in</span></div></div><div><strong>{t('about')}</strong><Link to="/blog">{t('blog')}</Link><Link to="/account">{t('account')}</Link><Link to="/shops/techmart">{t('partnerLink')}</Link></div><div><strong>{t('exploreMenu')}</strong><Link to="/search">{t('categories')}</Link><Link to="/compare">{t('compareProducts')}</Link><Link to="/wishlist">{t('trackPrices')}</Link></div><div><strong>{t('support')}</strong><Link to="/search">{t('helpCenter')}</Link><Link to="/dieu-khoan">{t('terms')}</Link><Link to="/account">{t('privacyPolicy')}</Link></div></div><div className="footer-bottom"><span>© 2026 SoGia. {t('allRightsReserved')}</span><span>{t('madeForSmarterShopping')} <b>♥</b></span></div></footer>; }
 export function App() {
   const location = useLocation();
   const { language } = useLanguage();
   useEffect(() => {
     document.title = getApplicationTitle(language);
   }, [language]);
-  const routeContent = <Shell><Routes><Route path="/" element={<HomePage partners={<HomePartners />} footer={<Footer />} />} /><Route path="/search" element={<SearchPage />} /><Route path="/category/:slug" element={<SearchPage />} /><Route path="/product/:slug" element={<ProductDetailPage />} /><Route path="/compare" element={<ComparePage />} /><Route path="/blog" element={<BlogPage />} /><Route path="/blog/:slug" element={<BlogDetailPage />} /><Route path="/shops/:slug" element={<ShopPage />} /><Route path="/wishlist" element={<WishlistPage />} /><Route path="/login" element={<AuthPages />} /><Route path="/register" element={<AuthPages />} /><Route path="/verify-email" element={<AuthPages />} /><Route path="/forgot-password" element={<AuthPages />} /><Route path="/account" element={<AccountPage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes></Shell>;
+  const routeContent = <Shell><Routes><Route path="/" element={<HomePage partners={<HomePartners />} footer={<Footer />} />} /><Route path="/search" element={<SearchPage />} /><Route path="/category/:slug" element={<SearchPage />} /><Route path="/product/:slug" element={<ProductDetailPage />} /><Route path="/compare" element={<ComparePage />} /><Route path="/blog" element={<BlogPage />} /><Route path="/blog/:slug" element={<BlogDetailPage />} /><Route path="/shops/:slug" element={<ShopPage />} /><Route path="/wishlist" element={<WishlistPage />} /><Route path="/dieu-khoan" element={<TermsPage />} /><Route path="/terms" element={<Navigate to="/dieu-khoan" replace />} /><Route path="/dieu-khoan-su-dung" element={<Navigate to="/dieu-khoan" replace />} /><Route path="/login" element={<AuthPages />} /><Route path="/register" element={<AuthPages />} /><Route path="/verify-email" element={<AuthPages />} /><Route path="/forgot-password" element={<AuthPages />} /><Route path="/account" element={<AccountPage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes></Shell>;
   if (['/login', '/register', '/verify-email', '/forgot-password'].includes(location.pathname)) return routeContent;
   return <WishlistProvider>{routeContent}</WishlistProvider>;
 }

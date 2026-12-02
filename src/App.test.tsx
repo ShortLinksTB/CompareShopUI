@@ -110,6 +110,21 @@ describe('homepage document title localization', () => {
     expect(document.body.textContent).not.toContain('GiaTot');
   });
 
+  it.each(['/dieu-khoan', '/terms', '/dieu-khoan-su-dung'])('serves the approved terms page at %s and redirects aliases to its canonical route', async path => {
+    renderAppAt(path);
+    expect(await screen.findByRole('heading', { name: 'Điều khoản sử dụng' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: '7. Cập nhật và giải quyết vấn đề' })).toBeTruthy();
+    expect(document.body.textContent).not.toContain('[CẦN OWNER ĐIỀN');
+    if (path !== '/dieu-khoan') await waitFor(() => expect(window.location.pathname).toBe('/dieu-khoan'));
+  });
+
+  it('points the existing footer Terms item to the public terms page', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ items: [] })));
+    renderAppAt('/');
+    const termsLink = await screen.findByRole('link', { name: 'Điều khoản' });
+    expect(termsLink.getAttribute('href')).toBe('/dieu-khoan');
+  });
+
   it('updates the application title for English and restores Vietnamese when selected', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ items: [] })));
     renderAppAt('/');
