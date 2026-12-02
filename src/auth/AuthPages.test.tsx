@@ -83,6 +83,8 @@ describe('auth pages', () => {
     api.register.mockResolvedValue({ accepted: true });
     renderAt('/register');
     expect(screen.getByRole('button', { name: 'Tạo tài khoản' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Chính sách quyền riêng tư' }).getAttribute('href')).toBe('/chinh-sach-bao-mat');
+    expect(screen.getByRole('link', { name: 'Điều khoản sử dụng' }).getAttribute('href')).toBe('/dieu-khoan');
     enter('email', 'mai@example.test'); enter('password', 'Shop-Safe-2026'); submit();
     expect(await screen.findByRole('heading', { name: 'Kiểm tra email của bạn' })).toBeTruthy();
     expect(screen.getByText(/Nếu địa chỉ email có thể đăng ký/)).toBeTruthy();
