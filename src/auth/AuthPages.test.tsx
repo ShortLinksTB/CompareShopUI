@@ -92,6 +92,18 @@ describe('auth pages', () => {
     expect(api.register).toHaveBeenCalledWith({ email: 'mai@example.test', password: 'Shop-Safe-2026' });
   });
 
+  it('opens the Terms and Privacy links from registration in a new tab', () => {
+    renderAt('/register');
+    const terms = screen.getByRole('link', { name: 'Điều khoản sử dụng' });
+    const privacy = screen.getByRole('link', { name: 'Chính sách quyền riêng tư' });
+    expect(terms.getAttribute('href')).toBe('/dieu-khoan');
+    expect(privacy.getAttribute('href')).toBe('/chinh-sach-bao-mat');
+    expect(terms.getAttribute('target')).toBe('_blank');
+    expect(privacy.getAttribute('target')).toBe('_blank');
+    expect(terms.getAttribute('rel')).toContain('noreferrer');
+    expect(privacy.getAttribute('rel')).toContain('noreferrer');
+  });
+
   it('localizes registration password feedback, visibility, and accepted confirmation in English', async () => {
     window.localStorage.setItem('sogia-language', 'en');
     api.register.mockResolvedValue({ accepted: true });
