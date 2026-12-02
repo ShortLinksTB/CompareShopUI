@@ -505,6 +505,7 @@ describe('cookie policy routes and entry points', () => {
 
     expect(await screen.findByRole('heading', { name: 'Chính sách cookie', level: 1 })).toBeTruthy();
     await waitFor(() => expect(window.location.pathname).toBe('/chinh-sach-cookie'));
+    expect(screen.getByText('Cập nhật lần cuối: 02-12-2026 · Phiên bản 1.0')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Tuỳ chọn cookie', level: 1 })).toBeNull();
     expect(screen.queryByRole('link', { name: /mở tuỳ chọn cookie/i })).toBeNull();
   });

@@ -11,7 +11,7 @@ describe('CookiePolicyPage', () => {
     render(<MemoryRouter><CookiePolicyPage /></MemoryRouter>);
 
     expect(screen.getByRole('heading', { name: 'Chính sách cookie', level: 1 })).toBeTruthy();
-    expect(screen.getAllByText('Phiên bản 1.0 · Cập nhật ngày 02-12-2026')).toHaveLength(2);
+    expect(screen.getByText('Cập nhật lần cuối: 02-12-2026 · Phiên bản 1.0')).toBeTruthy();
     for (const heading of ['Tổng quan', 'Cookie và lưu trữ trình duyệt', 'Quản lý hoặc từ chối cookie', 'Liên hệ về cookie']) {
       expect(screen.getByRole('heading', { name: heading })).toBeTruthy();
     }
