@@ -98,6 +98,35 @@ function cleanupTestEnvironment() {
 
 afterEach(cleanupTestEnvironment);
 
+describe('contact page routes and footer', () => {
+  it('renders the approved contact information and legal links on the canonical route', async () => {
+    renderAppAt('/lien-he');
+
+    expect(screen.getByRole('heading', { name: 'Liên hệ với SoGia' })).toBeTruthy();
+    expect(screen.getByText('Tạ Thái Bảo')).toBeTruthy();
+    expect(screen.getAllByRole('link', { name: 'baothai0225@gmail.com' })[0].getAttribute('href')).toBe('mailto:baothai0225@gmail.com');
+    expect(screen.getByText('Thứ Hai đến thứ Sáu, 9:00–17:00 (GMT+7)')).toBeTruthy();
+    expect(screen.getAllByRole('link', { name: 'Quyền riêng tư' }).every(link => link.getAttribute('href') === '/chinh-sach-bao-mat')).toBe(true);
+    expect(screen.getAllByRole('link', { name: 'Liên hệ' }).some(link => link.getAttribute('href') === '/lien-he')).toBe(true);
+    expect(document.body.textContent).not.toContain('[CẦN OWNER ĐIỀN');
+  });
+
+  it('redirects the /contact alias to the canonical /lien-he route', async () => {
+    renderAppAt('/contact');
+
+    expect(await screen.findByRole('heading', { name: 'Liên hệ với SoGia' })).toBeTruthy();
+    await waitFor(() => expect(window.location.pathname).toBe('/lien-he'));
+  });
+
+  it('provides light and dark palettes plus responsive contact and footer layouts', () => {
+    expect(stylesheet).toMatch(/\.contact-shell\s*\{[^}]*--contact-bg:\s*#fff/);
+    expect(stylesheet).toMatch(/:root\[data-theme="dark"\] \.contact-shell\s*\{[^}]*--contact-bg:#13151a/);
+    expect(stylesheet).toMatch(/@media\s*\(prefers-color-scheme:dark\)[\s\S]*?\.contact-shell\s*\{[^}]*--contact-bg:#13151a/);
+    expect(stylesheet).toMatch(/@media\s*\(max-width:639px\)[\s\S]*?\.contact-layout\s*\{\s*grid-template-columns:minmax\(0,1fr\)/);
+    expect(stylesheet).toMatch(/\.site-footer \.footer-main>div:last-child\s*\{\s*display:flex/);
+  });
+});
+
 describe('homepage document title localization', () => {
   it('renders SoGia in the shared header and footer without the former brand in the DOM', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ items: [] })));
