@@ -20,6 +20,7 @@ import { HomePartners } from './HomePartners';
 import { CountrySelection } from './components/CountrySelection';
 import { useCountry } from './country';
 import { ContactPage } from './ContactPage';
+import { AffiliateDisclosurePage } from './AffiliateDisclosurePage';
 import { CONTACT_EMAIL, CONTACT_OPERATOR } from './contactDetails';
 
 function HeaderSessionActions() {
@@ -78,6 +79,7 @@ function BottomNav() {
   const location = useLocation(); const { t } = useLanguage(); return <nav className="bottom-nav" aria-label="Primary navigation"><Link className={location.pathname === '/' ? 'active' : ''} to="/">⌂<span>{t('home')}</span></Link><Link className={location.pathname.startsWith('/category') ? 'active' : ''} to="/category/phone">◫<span>{t('categories')}</span></Link><Link className={location.pathname === '/wishlist' ? 'active' : ''} to="/wishlist">♡<span>{t('wishlist')}</span></Link><Link className={location.pathname.startsWith('/blog') ? 'active' : ''} to="/blog">▤<span>{t('blog')}</span></Link><Link className={location.pathname === '/account' ? 'active' : ''} to="/account">♙<span>{t('account')}</span></Link></nav>; }
 function getShellClass(pathname: string) {
   if (pathname === '/lien-he' || pathname === '/contact') return 'contact-shell';
+  if (pathname === '/cong-khai-affiliate') return 'affiliate-shell';
   if (/^\/product\/[^/]+$/.test(pathname)) return 'product-shell';
   if (/^\/shops\/[^/]+$/.test(pathname)) return 'shop-shell';
   if (pathname === '/blog' || /^\/blog\/[^/]+$/.test(pathname)) return 'blog-shell';
@@ -95,7 +97,7 @@ export function App() {
   useEffect(() => {
     document.title = getApplicationTitle(language);
   }, [language]);
-  const routeContent = <Shell><Routes><Route path="/" element={<HomePage partners={<HomePartners />} />} /><Route path="/lien-he" element={<ContactPage />} /><Route path="/contact" element={<Navigate to="/lien-he" replace />} /><Route path="/search" element={<SearchPage />} /><Route path="/category/:slug" element={<SearchPage />} /><Route path="/product/:slug" element={<ProductDetailPage />} /><Route path="/compare" element={<ComparePage />} /><Route path="/blog" element={<BlogPage />} /><Route path="/blog/:slug" element={<BlogDetailPage />} /><Route path="/shops/:slug" element={<ShopPage />} /><Route path="/wishlist" element={<WishlistPage />} /><Route path="/login" element={<AuthPages />} /><Route path="/register" element={<AuthPages />} /><Route path="/verify-email" element={<AuthPages />} /><Route path="/forgot-password" element={<AuthPages />} /><Route path="/account" element={<AccountPage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes></Shell>;
+  const routeContent = <Shell><Routes><Route path="/" element={<HomePage partners={<HomePartners />} />} /><Route path="/lien-he" element={<ContactPage />} /><Route path="/cong-khai-affiliate" element={<AffiliateDisclosurePage />} /><Route path="/contact" element={<Navigate to="/lien-he" replace />} /><Route path="/search" element={<SearchPage />} /><Route path="/category/:slug" element={<SearchPage />} /><Route path="/product/:slug" element={<ProductDetailPage />} /><Route path="/compare" element={<ComparePage />} /><Route path="/blog" element={<BlogPage />} /><Route path="/blog/:slug" element={<BlogDetailPage />} /><Route path="/shops/:slug" element={<ShopPage />} /><Route path="/wishlist" element={<WishlistPage />} /><Route path="/login" element={<AuthPages />} /><Route path="/register" element={<AuthPages />} /><Route path="/verify-email" element={<AuthPages />} /><Route path="/forgot-password" element={<AuthPages />} /><Route path="/account" element={<AccountPage />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes></Shell>;
   if (['/login', '/register', '/verify-email', '/forgot-password'].includes(location.pathname)) return routeContent;
   return <WishlistProvider>{routeContent}</WishlistProvider>;
 }
