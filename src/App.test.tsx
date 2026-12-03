@@ -100,6 +100,16 @@ function cleanupTestEnvironment() {
 afterEach(cleanupTestEnvironment);
 
 describe('contact page routes and footer', () => {
+  it('serves the complaint form at its canonical route with footer discovery and theme-aware responsive layout', async () => {
+    renderAppAt('/khieu-nai');
+    expect(await screen.findByRole('heading', { name: 'Gửi khiếu nại hoặc yêu cầu gỡ nội dung' })).toBeTruthy();
+    expect(document.querySelector('.complaint-shell')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Khiếu nại' }).getAttribute('href')).toBe('/khieu-nai');
+    expect(stylesheet).toMatch(/:root\[data-theme="dark"\] \.complaint-shell\s*\{[^}]*--complaint-bg:#13151a/);
+    expect(stylesheet).toMatch(/@media\(prefers-color-scheme:dark\)[\s\S]*?\.complaint-shell\s*\{[^}]*--complaint-bg:#13151a/);
+    expect(stylesheet).toMatch(/@media\(max-width:760px\)\{\.complaint-layout\{grid-template-columns:minmax\(0,1fr\)/);
+  });
+
   it('serves the privacy page on its canonical route, redirects its alias, and links from the footer', async () => {
     renderAppAt('/chinh-sach-bao-mat');
     expect(await screen.findByRole('heading', { name: 'Chính sách quyền riêng tư' })).toBeTruthy();
