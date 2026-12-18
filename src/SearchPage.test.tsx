@@ -9,7 +9,7 @@ import { WishlistProvider } from './wishlist/WishlistContext';
 import { CountryProvider } from './country';
 import { TEST_COUNTRIES } from './testCountryData';
 
-const api = 'https://api-compareshop-dev.giamha.online/api/v1';
+const api = 'https://api-compareshop-dev.devivu.fun/api/v1';
 const product = {
   id: 2041,
   slug: 'sample-computer',

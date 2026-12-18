@@ -10,7 +10,7 @@ import stylesheet from './styles.css?inline';
 import './styles.css';
 import { TEST_COUNTRIES } from './testCountryData';
 
-const api = 'https://api-compareshop-dev.giamha.online/api/v1';
+const api = 'https://api-compareshop-dev.devivu.fun/api/v1';
 const shop = { id: 24, slug: 'sample-shop', name: 'Sample Shop', logoUrl: null, websiteUrl: null };
 const product = { id: 91, slug: 'sample-product', name: 'Sample Product', imageUrl: 'https://cdn.example/shop-product.jpg', brand: 'Example', category: { id: 4, slug: 'phones', name: 'Phones' }, offerSummary: { minPrice: 1200000, maxPrice: 1400000, offerCount: 3 } };
 const laptop = { id: 92, slug: 'sample-laptop', name: 'Sample Laptop', brand: null, category: { id: 5, slug: 'laptops', name: 'Laptops' }, offerSummary: { minPrice: null, maxPrice: null, offerCount: 0 } };

@@ -7,7 +7,7 @@ import { HomePartners } from './HomePartners';
 import { CountryProvider } from './country';
 import { TEST_COUNTRIES } from './testCountryData';
 
-const api = 'https://api-compareshop-dev.giamha.online/api/v1/partners?country=VN';
+const api = 'https://api-compareshop-dev.devivu.fun/api/v1/partners?country=VN';
 const partner = (index: number) => ({ name: `Partner ${index}`, slug: `partner-${index}`, websiteUrl: null });
 const response = (body: unknown, ok = true) => Promise.resolve({ ok, status: ok ? 200 : 500, json: () => Promise.resolve(body) } as Response);
 

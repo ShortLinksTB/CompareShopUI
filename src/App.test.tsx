@@ -548,10 +548,10 @@ describe('Home API data', () => {
     renderAppAt('/');
 
     const countryPicker = await screen.findByRole('button', { name: /Quốc gia.*Indonesia/ });
-    await waitFor(() => expect(requestedUrls).toContain('https://api-compareshop-dev.giamha.online/api/v1/home/showcase?country=ID'));
+    await waitFor(() => expect(requestedUrls).toContain('https://api-compareshop-dev.devivu.fun/api/v1/home/showcase?country=ID'));
     fireEvent.click(countryPicker);
     fireEvent.click(screen.getByRole('button', { name: /Việt Nam Danh mục/ }));
-    await waitFor(() => expect(requestedUrls).toContain('https://api-compareshop-dev.giamha.online/api/v1/home/showcase?country=VN'));
+    await waitFor(() => expect(requestedUrls).toContain('https://api-compareshop-dev.devivu.fun/api/v1/home/showcase?country=VN'));
     expect(localStorage.getItem('compareshop.country')).toBe('VN');
     expect(document.documentElement.lang).toBe('vi');
   });
@@ -659,9 +659,9 @@ describe('Home API data', () => {
     expect(document.querySelectorAll('.product-card .heart').length).toBeGreaterThan(0);
     expect(screen.queryByText('Apple')).toBeNull();
     expect(screen.queryByText(/★/)).toBeNull();
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/categories?country=VN');
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/home/showcase?country=VN');
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/products?categoryId=1&page=1&pageSize=1&country=VN');
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/categories?country=VN');
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/home/showcase?country=VN');
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/products?categoryId=1&page=1&pageSize=1&country=VN');
   });
 
   it('renders API product images in both homepage featured surfaces', async () => {
@@ -753,7 +753,7 @@ describe('Home API data', () => {
     expect(Array.from(grids[1].querySelectorAll('.product-name')).map(node => node.textContent)).toEqual(
       Array.from({ length: 15 }, (_, index) => `Computer ${index + 1}`),
     );
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/home/showcase?country=VN');
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/home/showcase?country=VN');
     expect(grids[0].querySelector('.product-card')?.querySelectorAll('.product-card-body > *')).toHaveLength(3);
     expect(grids[0].querySelector('.product-card')?.querySelector('.product-name')).toBeTruthy();
     expect(grids[0].querySelector('.product-card')?.querySelector('.price')).toBeTruthy();
@@ -804,8 +804,8 @@ describe('Home API data', () => {
     expect(await screen.findByRole('link', { name: 'Sample Phone' })).toBeTruthy();
     const requestedUrls = fetchMock.mock.calls.map(([url]) => String(url));
     expect(requestedUrls.filter(url => url.endsWith('/categories?country=VN')).length).toBeGreaterThanOrEqual(2);
-    expect(requestedUrls).toContain('https://api-compareshop-dev.giamha.online/api/v1/home/showcase?country=VN');
-    expect(requestedUrls).toContain('https://api-compareshop-dev.giamha.online/api/v1/products?categoryId=1&page=1&pageSize=1&country=VN');
+    expect(requestedUrls).toContain('https://api-compareshop-dev.devivu.fun/api/v1/home/showcase?country=VN');
+    expect(requestedUrls).toContain('https://api-compareshop-dev.devivu.fun/api/v1/products?categoryId=1&page=1&pageSize=1&country=VN');
   });
 });
 
@@ -953,7 +953,7 @@ describe('Wishlist API data', () => {
 
     expect(screen.getByLabelText('Đang tải sản phẩm yêu thích').getAttribute('aria-busy')).toBe('true');
     expect(screen.queryByText('Chưa có sản phẩm yêu thích')).toBeNull();
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/wishlist', { headers: { Authorization: 'Bearer access-token' } }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/wishlist', { headers: { Authorization: 'Bearer access-token' } }));
     await act(async () => {
       resolveWishlistRequest(await response({ items: [{ productId: 12, slug: 'real-phone', name: 'Real Phone', createdAtUtc: '2026-10-19T00:00:00Z' }] }));
     });
@@ -973,7 +973,7 @@ describe('Wishlist API data', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Xóa Real Phone' }));
     expect(await screen.findByText('Chưa có sản phẩm yêu thích')).toBeTruthy();
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/wishlist', {
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/wishlist', {
       method: 'POST', headers: { Authorization: 'Bearer access-token', 'Content-Type': 'application/json' },
       body: JSON.stringify({ productId: 12, operation: 'remove' }),
     });
@@ -1108,15 +1108,15 @@ describe('Search and Category API data', () => {
     await waitFor(() => expect(addButton.hasAttribute('disabled')).toBe(false));
     fireEvent.click(addButton);
     expect(await screen.findByRole('button', { name: 'Bỏ khỏi yêu thích' })).toBeTruthy();
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/wishlist', {
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/wishlist', {
       headers: { Authorization: 'Bearer access-token' },
     });
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/wishlist', {
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/wishlist', {
       method: 'POST', headers: { Authorization: 'Bearer access-token', 'Content-Type': 'application/json' }, body: JSON.stringify({ productId: 17, operation: 'add' }),
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Bỏ khỏi yêu thích' }));
     expect(await screen.findByRole('button', { name: 'Thêm vào yêu thích' })).toBeTruthy();
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/wishlist', {
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/wishlist', {
       method: 'POST', headers: { Authorization: 'Bearer access-token', 'Content-Type': 'application/json' }, body: JSON.stringify({ productId: 17, operation: 'remove' }),
     });
     expect(localStorage.getItem('wishlist-products')).toBeNull();
@@ -1187,7 +1187,7 @@ describe('Search and Category API data', () => {
 
     const heart = await screen.findByRole('button', { name: 'Thêm vào yêu thích' });
     await waitFor(() => expect(heart.hasAttribute('disabled')).toBe(false));
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/wishlist', {
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/wishlist', {
       headers: { Authorization: 'Bearer stale-token' },
     });
 
@@ -1246,8 +1246,8 @@ describe('Search and Category API data', () => {
     renderAppAt('/category/phones');
 
     expect(await screen.findByRole('link', { name: 'API Phone' })).toBeTruthy();
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/categories?country=VN');
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/products?page=1&pageSize=12&categoryId=42&country=VN');
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/categories?country=VN');
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/products?page=1&pageSize=12&categoryId=42&country=VN');
     expect(screen.getByText('Real Brand')).toBeTruthy();
     expect(screen.queryByText(/★/)).toBeNull();
   });
@@ -1263,13 +1263,13 @@ describe('Search and Category API data', () => {
     vi.stubGlobal('fetch', fetchMock);
     renderAppAt('/category/electronics');
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/products?page=1&pageSize=12&categoryId=1006&country=VN'));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/products?page=1&pageSize=12&categoryId=1006&country=VN'));
     act(() => {
       window.history.pushState({}, '', '/category/computers');
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/products?page=1&pageSize=12&categoryId=2&country=VN'));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/products?page=1&pageSize=12&categoryId=2&country=VN'));
     expect(screen.getByRole('heading', { name: 'Computers' })).toBeTruthy();
     expect(screen.queryByText('Không tìm thấy danh mục')).toBeNull();
   });
@@ -1280,9 +1280,9 @@ describe('Search and Category API data', () => {
     renderAppAt('/search?q=phone');
 
     expect(await screen.findByRole('link', { name: 'API Phone' })).toBeTruthy();
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/products?page=1&pageSize=12&search=phone&country=VN');
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/products?page=1&pageSize=12&search=phone&country=VN');
     fireEvent.click(screen.getByLabelText('Dưới 10 triệu'));
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/products?page=1&pageSize=12&search=phone&maxPrice=10000000&country=VN'));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/products?page=1&pageSize=12&search=phone&maxPrice=10000000&country=VN'));
   });
 
   it('keeps unknown category slugs empty without querying products', async () => {
@@ -1291,7 +1291,7 @@ describe('Search and Category API data', () => {
     renderAppAt('/category/not-a-category');
 
     expect(await screen.findByText('Không tìm thấy danh mục')).toBeTruthy();
-    expect(fetchMock.mock.calls.map(([url]) => String(url))).not.toContain('https://api-compareshop-dev.giamha.online/api/v1/products?page=1&pageSize=12');
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).not.toContain('https://api-compareshop-dev.devivu.fun/api/v1/products?page=1&pageSize=12');
   });
 
   it('shows retry after a catalog error and requests API suggestions from header search', async () => {
@@ -1305,7 +1305,7 @@ describe('Search and Category API data', () => {
     renderAppAt('/search');
     fireEvent.change(screen.getByRole('textbox', { name: 'Tìm sản phẩm, thương hiệu...' }), { target: { value: 'phone' } });
     expect(await screen.findByRole('option', { name: 'phone suggestion' })).toBeTruthy();
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/search/suggestions?q=phone&limit=5&country=VN');
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/search/suggestions?q=phone&limit=5&country=VN');
     expect(await screen.findByRole('alert')).toBeTruthy();
     fetchMock.mockImplementation((input: RequestInfo | URL) => String(input).endsWith('/categories?country=VN') ? response({ items: [] }) : response(catalogPage));
     fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
@@ -1456,7 +1456,7 @@ describe('Product Detail API data', () => {
     expect(await screen.findByRole('heading', { name: 'Sample Product 01' })).toBeTruthy();
     expect(screen.getAllByText(/1\.200\.000/).length).toBeGreaterThan(0);
     expect(screen.getByText('Shop Two')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Xem ngay ↗' }).getAttribute('href')).toBe('https://api-compareshop-dev.giamha.online/api/v1/go/9');
+    expect(screen.getByRole('link', { name: 'Xem ngay ↗' }).getAttribute('href')).toBe('https://api-compareshop-dev.devivu.fun/api/v1/go/9');
     const buyLink = screen.getByRole('link', { name: 'Xem ngay ↗' });
     const disclosureId = buyLink.getAttribute('aria-describedby');
     expect(disclosureId).toBeTruthy();
@@ -1466,10 +1466,10 @@ describe('Product Detail API data', () => {
     expect(outboundOfferLinks).toHaveLength(1);
     expect(outboundOfferLinks.every(link => link.getAttribute('aria-describedby') && document.getElementById(link.getAttribute('aria-describedby')!)?.textContent?.startsWith('Liên kết tiếp thị:'))).toBe(true);
     expect(screen.getByText('Storage')).toBeTruthy();
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/products/sample-product-01?country=VN');
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/products/1/offers?country=VN');
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/products/sample-product-01?country=VN');
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/products/1/offers?country=VN');
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/price-history'))).toBe(false);
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/products?categoryId=7&page=1&pageSize=5&country=VN');
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/products?categoryId=7&page=1&pageSize=5&country=VN');
     expect(screen.queryByText('Lịch sử giá 6 tháng')).toBeNull();
     expect(screen.getByText('Thông số sản phẩm')).toBeTruthy();
     expect(screen.getByText('Giá được cập nhật')).toBeTruthy();

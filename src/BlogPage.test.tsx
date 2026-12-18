@@ -35,8 +35,8 @@ it('shows loading, then the featured post and latest posts from GET /articles', 
   expect(screen.queryByRole('status')).toBeNull();
   const featured = document.querySelector('.blog-featured-card') as HTMLAnchorElement;
   expect(featured.getAttribute('href')).toBe('/blog/bai-1');
-  expect(featured.querySelector('img')?.getAttribute('src')).toBe('https://api-compareshop-dev.giamha.online/files/6f9619ff-8b86-d011-b42d-00cf4fc964ff');
-  expect(document.querySelector('.blog-post-card img')?.getAttribute('src')).toBe('https://api-compareshop-dev.giamha.online/files/6f9619ff-8b86-d011-b42d-00cf4fc964ff');
+  expect(featured.querySelector('img')?.getAttribute('src')).toBe('https://api-compareshop-dev.devivu.fun/files/6f9619ff-8b86-d011-b42d-00cf4fc964ff');
+  expect(document.querySelector('.blog-post-card img')?.getAttribute('src')).toBe('https://api-compareshop-dev.devivu.fun/files/6f9619ff-8b86-d011-b42d-00cf4fc964ff');
   expect(featured.querySelector('.blog-category-chip')?.textContent).toBe('Đánh giá sản phẩm');
   expect(document.querySelector('.blog-post-card .blog-category-chip')?.textContent).toBe('Đánh giá sản phẩm');
   expect(document.querySelectorAll('.blog-post-grid .blog-post-card')).toHaveLength(11);
