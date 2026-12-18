@@ -36,7 +36,7 @@ it('loads real public content, related posts, and records one view for the sessi
 
   expect(await screen.findByRole('heading', { level: 1, name: 'A real article' })).toBeTruthy();
   expect(screen.getByRole('navigation', { name: 'Điều hướng' })).toBeTruthy();
-  expect(document.querySelector('img.blog-detail-cover')?.getAttribute('src')).toBe('https://api-compareshop-dev.giamha.online/files/6f9619ff-8b86-d011-b42d-00cf4fc964ff');
+  expect(document.querySelector('img.blog-detail-cover')?.getAttribute('src')).toBe('https://api-compareshop-dev.devivu.fun/files/6f9619ff-8b86-d011-b42d-00cf4fc964ff');
   fireEvent.error(document.querySelector('img.blog-detail-cover')!);
   await waitFor(() => expect(document.querySelector('.blog-detail-cover.blog-image-placeholder')?.getAttribute('aria-label')).toBe('A real article'));
   expect(screen.getByText('Safe content')).toBeTruthy();
@@ -47,7 +47,7 @@ it('loads real public content, related posts, and records one view for the sessi
   expect(document.querySelector('.blog-detail-prose img')).toBeNull();
   expect(await screen.findByRole('link', { name: /related/i })).toBeTruthy();
   await waitFor(() => expect(fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1));
-  expect(fetchMock.mock.calls.some(([url]) => String(url) === 'https://api-compareshop-dev.giamha.online/api/v1/articles/real-article')).toBe(true);
+  expect(fetchMock.mock.calls.some(([url]) => String(url) === 'https://api-compareshop-dev.devivu.fun/api/v1/articles/real-article')).toBe(true);
 });
 
 it('does not submit a second view for the same article and UTC day in this browser session', async () => {

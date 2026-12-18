@@ -34,8 +34,8 @@ describe('Compare page', () => {
     expect(screen.getByText('Product phone-two')).toBeTruthy();
     expect(screen.getAllByRole('img', { name: /Product phone-/ }).every(image => (image as HTMLImageElement).src === 'https://cdn.example/compare.jpg')).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(3);
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/products/phone-one?country=VN');
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/products?page=1&pageSize=20&country=VN');
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/products/phone-one?country=VN');
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/products?page=1&pageSize=20&country=VN');
     expect(screen.getAllByText(/1\.200\.000/)).toHaveLength(2);
     expect(screen.getAllByText('Dung lượng: 128 GB')).toHaveLength(2);
     expect(screen.getAllByText('Chưa có thương hiệu')).toHaveLength(2);
@@ -48,7 +48,7 @@ describe('Compare page', () => {
     renderPage();
     expect(await screen.findByText('Chưa có sản phẩm để so sánh')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Khám phá sản phẩm' }).classList.contains('compare-empty-state__cta')).toBe(true);
-    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.giamha.online/api/v1/products?page=1&pageSize=20&country=VN');
+    expect(fetchMock).toHaveBeenCalledWith('https://api-compareshop-dev.devivu.fun/api/v1/products?page=1&pageSize=20&country=VN');
   });
 
   it('keeps the empty-state CTA in its own block below the description', () => {

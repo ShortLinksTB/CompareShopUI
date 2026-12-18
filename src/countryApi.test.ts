@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const api = 'https://api-compareshop-dev.giamha.online/api/v1/countries';
+const api = 'https://api-compareshop-dev.devivu.fun/api/v1/countries';
 const countries = [
   { id: 1, code: 'VN', name: 'Vietnam' },
   { id: 2, code: 'ID', name: 'Indonesia' },

@@ -21,7 +21,7 @@ const contrast = (a, b) => (Math.max(luminance(a), luminance(b)) + .05) / (Math.
     await mkdir('coverage/home-accessibility', { recursive: true });
     for (const width of [1440, 768, 390]) for (const colorScheme of ['light', 'dark']) {
       const page = await browser.newPage({ viewport: { width, height: 1000 }, colorScheme });
-      await page.route('https://api-compareshop-dev.giamha.online/**', route => route.fulfill({ json: {
+      await page.route('https://api-compareshop-dev.devivu.fun/**', route => route.fulfill({ json: {
         items: route.request().url().includes('/categories') ? [
           { id: 1, slug: 'audio', name: 'Audio' },
           { id: 2, slug: 'computers', name: 'Computers' },
