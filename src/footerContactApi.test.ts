@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getFooterContactEmail } from './footerContactApi';
 import { CONTACT_EMAIL } from './contactDetails';
 
-vi.mock('./auth/runtimeConfig', () => ({ getApiBaseUrl: () => 'https://api.example.test' }));
+vi.mock('./auth/runtimeConfig', () => ({ getApiBaseUrl: () => 'https://api.example.test/api/v1' }));
 
 function jsonResponse(body: unknown, ok = true) {
   return { ok, json: vi.fn().mockResolvedValue(body) } as unknown as Response;

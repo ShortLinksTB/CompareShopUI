@@ -8,7 +8,7 @@ export async function getFooterContactEmail(fetcher: typeof fetch = globalThis.f
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetcher(`${getApiBaseUrl()}/api/v1/public/site-config`, { signal: controller.signal });
+    const response = await fetcher(`${getApiBaseUrl()}/public/site-config`, { signal: controller.signal });
     if (!response.ok) return CONTACT_EMAIL;
     const body = await response.json() as { footerContactEmail?: unknown };
     const email = typeof body.footerContactEmail === 'string' ? body.footerContactEmail.trim() : '';
