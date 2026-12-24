@@ -116,8 +116,8 @@
 .contact-state-reference > div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
 .contact-state-reference p { margin:0; padding:12px; border:1px solid var(--contact-border); border-radius:8px; background:var(--contact-bg); color:var(--contact-muted); font-size:11px; line-height:1.55; }
 .contact-state-reference strong { display:block; margin-bottom:5px; color:var(--contact-fg); }
-.contact-shell .footer-operator { line-height:1.8; }
-.contact-shell .footer-operator a { color:var(--primary); }
+.contact-shell .footer-contact-email { line-height:1.8; }
+.contact-shell .footer-contact-email a { color:var(--primary); }
 .site-footer .footer-main>div:last-child { display:flex; }
 .contact-state-reference a { color:var(--primary); font-weight:600; }
 .contact-shell .contact-page a:focus-visible,.contact-shell .site-footer a:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
