@@ -23,6 +23,7 @@ import { ContactPage } from './ContactPage';
 import { AffiliateDisclosurePage } from './AffiliateDisclosurePage';
 import { PrivacyPage } from './PrivacyPage';
 import { CONTACT_EMAIL } from './contactDetails';
+import { getFooterContactEmail } from './footerContactApi';
 import { CookiePolicyPage } from './CookiePolicyPage';
 import { TermsPage } from './TermsPage';
 import { ComplaintPage } from './ComplaintPage';
@@ -97,7 +98,15 @@ function getShellClass(pathname: string) {
 }
 function Shell({ children }: { children: React.ReactNode }) { const location = useLocation(); return <div className={getShellClass(location.pathname)}><Header /><main className="container">{children}</main><Footer /><BottomNav /></div>; }
 function Footer() {
-  const { t } = useLanguage(); return <footer className="site-footer"><div className="footer-main"><div className="footer-brand"><Link className="brand" to="/"><span className="brand-mark">S</span><span>SoGia<small>{t('newsletterStoreTagline')}</small></span></Link><p>{t('footerTagline')}</p><p className="footer-contact-email"><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p><div className="social-links"><span>f</span><span>◎</span><span>in</span></div></div><div><strong>{t('about')}</strong><Link to="/blog">{t('blog')}</Link><Link to="/account">{t('account')}</Link><Link to="/shops/techmart">{t('partnerLink')}</Link></div><div><strong>{t('exploreMenu')}</strong><Link to="/search">{t('categories')}</Link><Link to="/compare">{t('compareProducts')}</Link><Link to="/wishlist">{t('wishlist')}</Link></div><div><strong>{t('support')}</strong><Link to="/search">{t('helpCenter')}</Link><Link to="/lien-he">Liên hệ</Link><Link to="/dieu-khoan">Điều khoản</Link><Link to="/chinh-sach-bao-mat">Quyền riêng tư</Link><Link to="/chinh-sach-cookie">Cookie</Link><Link to="/khieu-nai">Khiếu nại</Link><Link to="/cong-khai-affiliate">Công bố affiliate</Link></div></div><div className="footer-bottom"><span>© 2026 SoGia. {t('allRightsReserved')}</span><span>{t('madeForSmarterShopping')} <b>♥</b></span></div></footer>; }
+  const { t } = useLanguage();
+  const [contactEmail, setContactEmail] = useState(CONTACT_EMAIL);
+  useEffect(() => {
+    let active = true;
+    void getFooterContactEmail().then(email => { if (active && email) setContactEmail(email); });
+    return () => { active = false; };
+  }, []);
+  return <footer className="site-footer"><div className="footer-main"><div className="footer-brand"><Link className="brand" to="/"><span className="brand-mark">S</span><span>SoGia<small>{t('newsletterStoreTagline')}</small></span></Link><p>{t('footerTagline')}</p><p className="footer-contact-email"><a href={`mailto:${contactEmail}`}>{contactEmail}</a></p><div className="social-links"><span>f</span><span>◎</span><span>in</span></div></div><div><strong>{t('about')}</strong><Link to="/blog">{t('blog')}</Link><Link to="/account">{t('account')}</Link><Link to="/shops/techmart">{t('partnerLink')}</Link></div><div><strong>{t('exploreMenu')}</strong><Link to="/search">{t('categories')}</Link><Link to="/compare">{t('compareProducts')}</Link><Link to="/wishlist">{t('wishlist')}</Link></div><div><strong>{t('support')}</strong><Link to="/search">{t('helpCenter')}</Link><Link to="/lien-he">Liên hệ</Link><Link to="/dieu-khoan">Điều khoản</Link><Link to="/chinh-sach-bao-mat">Quyền riêng tư</Link><Link to="/chinh-sach-cookie">Cookie</Link><Link to="/khieu-nai">Khiếu nại</Link><Link to="/cong-khai-affiliate">Công bố affiliate</Link></div></div><div className="footer-bottom"><span>© 2026 SoGia. {t('allRightsReserved')}</span><span>{t('madeForSmarterShopping')} <b>♥</b></span></div></footer>;
+}
 export function App() {
   const location = useLocation();
   const { language } = useLanguage();

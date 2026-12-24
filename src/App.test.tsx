@@ -184,6 +184,17 @@ describe('homepage document title localization', () => {
     expect(emailLink?.getAttribute('href')).toBe('mailto:baothai0225@gmail.com');
   });
 
+  it('shows the configured contact email in the footer after the public config resolves', async () => {
+    const fetchMock = vi.fn((input: RequestInfo | URL) => String(input).endsWith('/site-config')
+      ? response({ footerContactEmail: 'qc-footer@example.com' })
+      : response({ items: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    renderAppAt('/');
+
+    expect(await screen.findByRole('link', { name: 'qc-footer@example.com' })).toHaveProperty('href', 'mailto:qc-footer@example.com');
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/site-config'))).toHaveLength(1);
+  });
+
   it('renders SoGia in the shared header and footer without the former brand in the DOM', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ items: [] })));
     renderAppAt('/');
@@ -923,7 +934,7 @@ it('renders the storefront and opens the saved products page', async () => {
 
   expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('So sánh giá');
   expect(await screen.findByRole('link', { name: 'Sample Phone' })).toBeTruthy();
-  expect(fetchMock).toHaveBeenCalledTimes(4);
+  expect(fetchMock).toHaveBeenCalledTimes(5);
   fireEvent.click(screen.getAllByRole('link', { name: /Yêu thích/ })[0]);
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Sản phẩm yêu thích');
   expect(await screen.findByRole('heading', { name: 'Đăng nhập để xem sản phẩm đã lưu' })).toBeTruthy();
@@ -974,10 +985,12 @@ describe('Wishlist API data', () => {
 
   it('removes an item through the API and renders the empty state after success', async () => {
     authMock.getToken.mockResolvedValue('access-token');
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(response({ items: [{ productId: 12, slug: 'real-phone', name: 'Real Phone', createdAtUtc: '2026-10-19T00:00:00Z' }] }))
-      .mockResolvedValueOnce({ ok: true, status: 204 } as Response)
-      .mockResolvedValueOnce(response({ items: [] }));
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith('/site-config')) return response({ footerContactEmail: null });
+      if (init?.method === 'POST') return Promise.resolve({ ok: true, status: 204 } as Response);
+      if (fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/wishlist')).length > 1) return response({ items: [] });
+      return response({ items: [{ productId: 12, slug: 'real-phone', name: 'Real Phone', createdAtUtc: '2026-10-19T00:00:00Z' }] });
+    });
     vi.stubGlobal('fetch', fetchMock);
     renderAppAt('/wishlist', 'authenticated');
 
@@ -1007,13 +1020,18 @@ describe('Wishlist API data', () => {
 
   it('shows an error and retries the wishlist request', async () => {
     authMock.getToken.mockResolvedValue('access-token');
-    const fetchMock = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(response({ items: [] }));
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      if (String(input).endsWith('/site-config')) return response({ footerContactEmail: null });
+      return fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/wishlist')).length === 1
+        ? Promise.reject(new Error('offline'))
+        : response({ items: [] });
+    });
     vi.stubGlobal('fetch', fetchMock);
     renderAppAt('/wishlist', 'authenticated');
 
     fireEvent.click(await screen.findByRole('button', { name: 'Thử lại' }));
     expect(await screen.findByText('Chưa có sản phẩm yêu thích')).toBeTruthy();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });
 
