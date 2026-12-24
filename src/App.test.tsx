@@ -174,6 +174,16 @@ describe('affiliate disclosure page', () => {
 });
 
 describe('homepage document title localization', () => {
+  it('keeps only the contact email in the footer', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ items: [] })));
+    renderAppAt('/');
+
+    const footer = document.querySelector('.site-footer');
+    expect(footer?.textContent).not.toContain('Đơn vị vận hành');
+    const emailLink = Array.from(footer?.querySelectorAll('a') ?? []).find(link => link.textContent === 'baothai0225@gmail.com');
+    expect(emailLink?.getAttribute('href')).toBe('mailto:baothai0225@gmail.com');
+  });
+
   it('renders SoGia in the shared header and footer without the former brand in the DOM', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ items: [] })));
     renderAppAt('/');
