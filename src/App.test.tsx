@@ -195,6 +195,46 @@ describe('homepage document title localization', () => {
     expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/site-config'))).toHaveLength(1);
   });
 
+  it('renders only configured social links with safe external-link attributes and keeps the footer email', async () => {
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => String(input).endsWith('/site-config')
+      ? response({ footerContactEmail: 'social@example.com', footerSocialLinks: { facebook: 'https://facebook.com/shop', instagram: 'https://instagram.com/shop', linkedin: 'https://linkedin.com/company/shop' } })
+      : response({ items: [] })));
+    renderAppAt('/');
+
+    const facebook = await screen.findByRole('link', { name: 'Facebook' });
+    const instagram = screen.getByRole('link', { name: 'Instagram' });
+    const linkedin = screen.getByRole('link', { name: 'LinkedIn' });
+    expect(facebook.getAttribute('href')).toBe('https://facebook.com/shop');
+    expect(instagram.getAttribute('href')).toBe('https://instagram.com/shop');
+    expect(linkedin.getAttribute('href')).toBe('https://linkedin.com/company/shop');
+    for (const link of [facebook, instagram, linkedin]) {
+      expect(link.getAttribute('target')).toBe('_blank');
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    }
+    expect(document.querySelector('.social-links')?.querySelectorAll('a')).toHaveLength(3);
+    expect(screen.getByRole('link', { name: 'social@example.com' }).getAttribute('href')).toBe('mailto:social@example.com');
+    expect(vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith('/site-config'))).toHaveLength(1);
+  });
+
+  it('hides the social block when no links are configured or site config fails', async () => {
+    const fetchMock = vi.fn((input: RequestInfo | URL) => String(input).endsWith('/site-config')
+      ? response({ footerSocialLinks: { facebook: null, instagram: '', linkedin: 'http://linkedin.example' } })
+      : response({ items: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { unmount } = renderAppAt('/');
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/site-config'))).toBe(true));
+    await waitFor(() => expect(document.querySelector('.social-links')).toBeNull());
+    expect(screen.getByRole('link', { name: 'baothai0225@gmail.com' })).toBeTruthy();
+    unmount();
+    cleanup();
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => String(input).endsWith('/site-config')
+      ? Promise.reject(new Error('network'))
+      : response({ items: [] })));
+    renderAppAt('/');
+    await waitFor(() => expect(document.querySelector('.social-links')).toBeNull());
+    expect(screen.getByRole('link', { name: 'baothai0225@gmail.com' })).toBeTruthy();
+  });
+
   it('renders SoGia in the shared header and footer without the former brand in the DOM', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({ items: [] })));
     renderAppAt('/');
