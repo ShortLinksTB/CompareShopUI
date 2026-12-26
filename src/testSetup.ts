@@ -6,10 +6,10 @@ if (typeof window !== 'undefined') {
   Object.defineProperty(window, '__APP_CONFIG__', {
     configurable: true,
     writable: true,
-    value: { API_BASE_URL: 'https://api-compareshop-dev.devivu.fun/api/v1' },
+    value: { API_BASE_URL: 'https://api-compareshop-dev.devivu.fun/api/v1', ACCOUNT_FEATURES_ENABLED: true },
   });
 } else {
-  vi.stubGlobal('window', { __APP_CONFIG__: { API_BASE_URL: 'https://api-compareshop-dev.devivu.fun/api/v1' } });
+  vi.stubGlobal('window', { __APP_CONFIG__: { API_BASE_URL: 'https://api-compareshop-dev.devivu.fun/api/v1', ACCOUNT_FEATURES_ENABLED: true } });
 }
 
 vi.mock('./countryApi', async () => {

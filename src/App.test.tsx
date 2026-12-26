@@ -92,6 +92,7 @@ function cleanupTestEnvironment() {
   localStorage.clear();
   document.title = 'SoGia - So sánh giá thông minh';
   window.history.replaceState({}, '', '/');
+  window.__APP_CONFIG__ = { API_BASE_URL: 'https://api-compareshop-dev.devivu.fun/api/v1', ACCOUNT_FEATURES_ENABLED: true };
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 });
   Object.defineProperty(window, 'innerHeight', { configurable: true, value: 768 });
   vi.unstubAllGlobals();

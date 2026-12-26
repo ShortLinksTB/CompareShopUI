@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { authApi, type AuthUser, getSafeReturnPath } from './authApi';
+import { areAccountFeaturesEnabled } from './runtimeConfig';
 
 export type AuthSessionStatus = 'loading' | 'authenticated' | 'anonymous' | 'error';
 
@@ -32,6 +33,11 @@ export function AuthSessionProvider({ value, children }: { value?: AuthSessionVa
   const [user, setUser] = useState<AuthSessionUser | null>(value?.user ?? null);
   useEffect(() => {
     if (value) return;
+    if (!areAccountFeaturesEnabled()) {
+      setUser(null);
+      setStatus('anonymous');
+      return;
+    }
     let active = true;
     const onSession = (event: Event) => {
       const next = (event as CustomEvent<AuthUser | null>).detail;
