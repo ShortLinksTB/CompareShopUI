@@ -124,7 +124,39 @@ function Footer() {
 
 function AccountFeaturesNotFound() {
   const { language } = useLanguage();
-  return <section className="empty-state account-features-not-found"><span aria-hidden="true">404</span><h1>{uiText(language, 'Không tìm thấy trang')}</h1><p>{uiText(language, 'Trang bạn đang tìm kiếm không tồn tại hoặc đã được di chuyển.')}</p><Link className="button button-primary" to="/">{uiText(language, 'Về trang chủ')}</Link></section>;
+  const navigate = useNavigate();
+  const [query, setQuery] = useState('');
+  const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (query.trim()) navigate(`/search?q=${encodeURIComponent(query.trim())}`);
+  };
+  return <div className="account-features-not-found-page">
+    <p className="account-features-not-found-crumb"><Link to="/">{language === 'vi' ? 'Trang chủ' : language === 'en' ? 'Home' : 'Beranda'}</Link><span aria-hidden="true">/</span>{uiText(language, 'Không tìm thấy trang')}</p>
+    <section className="account-features-not-found-hero" aria-labelledby="account-features-not-found-title">
+      <div className="account-features-not-found-copy">
+        <span className="account-features-not-found-eyebrow">Lỗi 404</span>
+        <h1 id="account-features-not-found-title">{uiText(language, 'Không tìm thấy trang')}</h1>
+        <p>{uiText(language, 'Đường dẫn này có thể đã thay đổi hoặc không còn khả dụng. Hãy tìm sản phẩm hoặc quay về trang chủ.')}</p>
+        <Link className="account-features-not-found-home" to="/">{uiText(language, 'Về trang chủ')} <span aria-hidden="true">→</span></Link>
+        <form className="account-features-not-found-search" role="search" onSubmit={submitSearch}>
+          <span aria-hidden="true">⌕</span>
+          <input type="search" aria-label={uiText(language, 'Tìm sản phẩm')} placeholder={uiText(language, 'Tìm sản phẩm, thương hiệu…')} value={query} onChange={event => setQuery(event.target.value)} />
+          <button type="submit" aria-label={uiText(language, 'Tìm kiếm')}>⌕</button>
+        </form>
+      </div>
+      <div className="account-features-not-found-illustration" role="img" aria-label="404">
+        <svg viewBox="0 0 200 200" fill="none" aria-hidden="true"><circle cx="100" cy="100" r="76" stroke="currentColor" strokeWidth="2" strokeDasharray="7 8" /><path d="M62 90a38 38 0 1 1 66 26l28 28" stroke="currentColor" strokeWidth="9" strokeLinecap="round" /><circle cx="99" cy="89" r="22" stroke="currentColor" strokeWidth="5" /><text x="99" y="97" textAnchor="middle" className="account-features-not-found-code">404</text></svg>
+      </div>
+    </section>
+    <section className="account-features-not-found-suggestions" aria-labelledby="account-features-not-found-suggestions-title">
+      <div className="account-features-not-found-section-head"><div><span>{uiText(language, 'Khám phá CompareShop')}</span><h2 id="account-features-not-found-suggestions-title">{uiText(language, 'Bạn có thể bắt đầu từ đây')}</h2></div><Link to="/">{uiText(language, 'Về trang chủ')} →</Link></div>
+      <div className="account-features-not-found-grid">
+        <Link className="account-features-not-found-card" to="/category/phone"><span className="account-features-not-found-icon" aria-hidden="true">⌘</span><span><b>{uiText(language, 'Danh mục phổ biến')}</b><small>{uiText(language, 'Khám phá sản phẩm theo danh mục')}</small></span><span className="account-features-not-found-arrow" aria-hidden="true">→</span></Link>
+        <Link className="account-features-not-found-card" to="/search"><span className="account-features-not-found-icon" aria-hidden="true">★</span><span><b>{uiText(language, 'Sản phẩm nổi bật')}</b><small>{uiText(language, 'Xem các sản phẩm được giới thiệu')}</small></span><span className="account-features-not-found-arrow" aria-hidden="true">→</span></Link>
+        <Link className="account-features-not-found-card" to="/blog"><span className="account-features-not-found-icon" aria-hidden="true">▤</span><span><b>{uiText(language, 'Blog')}</b><small>{uiText(language, 'Đọc tin và bài viết mới nhất')}</small></span><span className="account-features-not-found-arrow" aria-hidden="true">→</span></Link>
+      </div>
+    </section>
+  </div>;
 }
 export function App() {
   const location = useLocation();
