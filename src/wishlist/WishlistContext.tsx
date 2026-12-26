@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuthSession } from '../auth/AuthSession';
+import { areAccountFeaturesEnabled } from '../auth/runtimeConfig';
 import { addWishlistItem, getWishlist, removeWishlistItem, WishlistApiError, type WishlistItemDto } from '../wishlistApi';
 import { useLanguage } from '../i18n';
 import { uiText } from '../uiCopy';
@@ -52,6 +53,12 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const ids = useMemo(() => new Set(items.map(item => item.productId)), [items]);
 
   useEffect(() => {
+    if (!areAccountFeaturesEnabled()) {
+      setItems([]);
+      setError(null);
+      setStatus('anonymous');
+      return;
+    }
     let active = true;
     busyIdsRef.current.clear();
     setBusyIds(new Set());

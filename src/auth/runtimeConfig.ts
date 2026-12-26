@@ -4,6 +4,12 @@ export interface PublicRuntimeConfig {
   TURNSTILE_ENABLED?: boolean;
   TURNSTILE_SITE_KEY?: string;
   AUTH_MOCK_ENABLED?: boolean;
+  ACCOUNT_FEATURES_ENABLED?: boolean;
+}
+
+export function areAccountFeaturesEnabled(): boolean {
+  const runtimeValue = typeof window === 'undefined' ? undefined : window.__APP_CONFIG__?.ACCOUNT_FEATURES_ENABLED;
+  return runtimeValue ?? import.meta.env.VITE_ACCOUNT_FEATURES_ENABLED === 'true';
 }
 
 declare global {

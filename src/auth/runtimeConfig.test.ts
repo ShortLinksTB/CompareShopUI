@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getApiBaseUrl } from './runtimeConfig';
+import { areAccountFeaturesEnabled, getApiBaseUrl } from './runtimeConfig';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -30,5 +30,27 @@ describe('getApiBaseUrl', () => {
 
     expect(getApiBaseUrl).toThrow('Dịch vụ chưa được cấu hình');
     expect(logger).toHaveBeenCalledWith('Dịch vụ chưa được cấu hình', expect.any(Error));
+  });
+});
+
+describe('areAccountFeaturesEnabled', () => {
+  it('defaults to disabled when runtime and local config are absent', () => {
+    window.__APP_CONFIG__ = {};
+    vi.stubEnv('VITE_ACCOUNT_FEATURES_ENABLED', '');
+    expect(areAccountFeaturesEnabled()).toBe(false);
+  });
+
+  it('uses runtime config as the source of truth', () => {
+    window.__APP_CONFIG__ = { ACCOUNT_FEATURES_ENABLED: false };
+    vi.stubEnv('VITE_ACCOUNT_FEATURES_ENABLED', 'true');
+    expect(areAccountFeaturesEnabled()).toBe(false);
+    window.__APP_CONFIG__ = { ACCOUNT_FEATURES_ENABLED: true };
+    expect(areAccountFeaturesEnabled()).toBe(true);
+  });
+
+  it('supports opting in for local Vite runs', () => {
+    window.__APP_CONFIG__ = {};
+    vi.stubEnv('VITE_ACCOUNT_FEATURES_ENABLED', 'true');
+    expect(areAccountFeaturesEnabled()).toBe(true);
   });
 });
